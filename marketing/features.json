@@ -1,0 +1,198 @@
+{
+  "generatedAt": "2026-12-07",
+  "commit": "5766153",
+  "version": "2.0.0",
+  "note": "Solo funciones en estado verificado (docs/FUNCIONES.md). Un item entra acá cuando tiene test, medición real o verificación manual documentada. Los ⚠ se agregan después de la pasada de docs/PRUEBAS.md en hardware.",
+  "features": [
+    {
+      "id": "context.atomic",
+      "area": "contexto",
+      "platform": "both",
+      "title": "Contexto automático atómico",
+      "tagline": "Modo y botonera cambian juntos, en una sola transición.",
+      "claim": "Al cambiar la app activa en Windows, el celular aplica botonera y modo en un único mensaje firmado, con seq por dispositivo y descarte de frames viejos.",
+      "evidence": "server/tests/VexaDeck.Tests/ContextTests.cs (6 tests de integración) + android/app/src/test/.../ContextReducerTest.kt (8 tests) + protocol/vectors/context.changed.json",
+      "limit": "Falta la prueba manual con teléfono (tools/context-selftest.ps1 y los 5 pasos de docs/DIAGNOSTICO-CONTEXTO-R2.md)."
+    },
+    {
+      "id": "context.appmap",
+      "area": "contexto",
+      "platform": "pc",
+      "title": "Asignación global app → botonera",
+      "tagline": "Asigná cada programa a su botonera una sola vez.",
+      "claim": "El mapa app → botonera es global y no depende del modo activo: una app asignada en otro modo igual coincide.",
+      "evidence": "ContextTests.cs: AppInAnotherModeStillMatches, DuplicateAppAssignmentsAreRejected",
+      "limit": "Un proceso aparece una sola vez; los duplicados se rechazan."
+    },
+    {
+      "id": "context.board-mode",
+      "area": "contexto",
+      "platform": "pc",
+      "title": "Botonera que cambia el modo",
+      "tagline": "Cada botonera puede traer su propio modo.",
+      "claim": "Una botonera con modeId asignado cambia el modo del celular al entrar; sin modeId, conserva el modo actual.",
+      "evidence": "ContextTests.cs: BoardModeDrivesTheMode, BoardWithoutModeKeepsCurrentMode",
+      "limit": "El modo se resuelve con la regla del resolver, no con un campo aparte."
+    },
+    {
+      "id": "context.autoswitch",
+      "area": "contexto",
+      "platform": "pc",
+      "title": "Apps sin asignar con fallback configurable",
+      "tagline": "Vos elegís qué pasa cuando la app no está asignada.",
+      "claim": "autoSwitch.fallback permite mantener el modo (keepMode) o volver al modo base (baseMode), con la botonera por defecto de ese modo.",
+      "evidence": "ContextTests.cs: UnmatchedAppKeepsModeByDefault, BaseModeFallbackGoesBackToDefault",
+      "limit": "Solo dos valores: keepMode y baseMode."
+    },
+    {
+      "id": "context.manual-lock",
+      "area": "contexto",
+      "platform": "both",
+      "title": "Candado manual de modo",
+      "tagline": "Si tocás un modo, se queda hasta que cambies de app.",
+      "claim": "mode.set fija un candado con la app activa en ese momento; el resolver retoma solo cuando la app cambia.",
+      "evidence": "ContextTests.cs: ManualModeHoldsOnlyWhileTheSameAppIsInFront, ManualModeHoldsUntilTheAppChanges",
+      "limit": "El candado no vence por tiempo, solo por cambio de app."
+    },
+    {
+      "id": "context.pin",
+      "area": "contexto",
+      "platform": "both",
+      "title": "Candado de botonera",
+      "tagline": "Fijá una botonera y nadie te la mueve.",
+      "claim": "board.pin fija la botonera por encima de appMap y del candado manual; board.pin(null) devuelve el control automático.",
+      "evidence": "ContextTests.cs: PinnedBoardWins, PinAndReleaseReturnToTheAutomaticContext",
+      "limit": "Mientras está fijada no hay cambios automáticos de botonera."
+    },
+    {
+      "id": "context.per-device",
+      "area": "contexto",
+      "platform": "both",
+      "title": "Contexto por dispositivo",
+      "tagline": "Cada celular tiene su propio modo y su botonera.",
+      "claim": "El estado (modo activo, botonera fijada, candado y seq) vive por dispositivo conectado, no global.",
+      "evidence": "ContextTests.cs: TwoPhonesKeepTheirOwnContext",
+      "limit": "Probado con dos clientes falsos de WebSocket, no con dos teléfonos."
+    },
+    {
+      "id": "context.rapid-switch",
+      "area": "contexto",
+      "platform": "pc",
+      "title": "Alt-Tab sin desincronizarse",
+      "tagline": "Aguanta cincuenta cambios de app en dos segundos.",
+      "claim": "El debounce de 150 ms se queda con el último valor y el estado final coincide con la última app, sin mensajes fuera de orden.",
+      "evidence": "ContextTests.cs: RapidSwitchesEndOnTheLastApp",
+      "limit": "Medido en el test; no hay medición de latencia percibida en el celular."
+    },
+    {
+      "id": "context.transients",
+      "area": "contexto",
+      "platform": "pc",
+      "title": "Ignorados transitorios",
+      "tagline": "Abrir el menú Inicio no te cambia la botonera.",
+      "claim": "Explorer, menú Inicio, Alt-Tab, pantalla de bloqueo y el propio VexaDeck no alteran el contexto; se conserva el anterior.",
+      "evidence": "ContextTests.cs: ShellTransientsAreIgnored, ShellTransientDoesNotChangeTheContext",
+      "limit": "La lista de clases transitorias está fija en el código."
+    },
+    {
+      "id": "detect.foreground",
+      "area": "contexto",
+      "platform": "pc",
+      "title": "Detección de app activa",
+      "tagline": "Sabe qué programa tenés adelante al instante.",
+      "claim": "Hook de Windows (SetWinEventHook) con hilo propio y sondeo de respaldo cada 500 ms; sigue funcionando si el hook falla.",
+      "evidence": "ContextPipelineTests.cs: HookPollingAndGcSurviveRealWindowSwitches (verificado en esta PC con VEXADECK_LIVE_DETECTION=1)",
+      "limit": "Verificado en un solo equipo; falta la pasada con celular conectado."
+    },
+    {
+      "id": "modes.seed",
+      "area": "modos",
+      "platform": "both",
+      "title": "Tres modos listos",
+      "tagline": "Normal, Gaming y Creación, cada uno con su estilo.",
+      "claim": "La config nueva trae tres modos semilla con pantalla principal, botonera, barra de telemetría, acento y modo OLED propios.",
+      "evidence": "server/src/VexaDeck.Server/Services/ModeTemplates.cs (3 modos) + build del 2026-12-07",
+      "limit": "Solo se generan si la config no tiene modos; nunca pisan los del usuario."
+    },
+    {
+      "id": "boards.seed",
+      "area": "botoneras",
+      "platform": "both",
+      "title": "Seis botoneras semilla",
+      "tagline": "Botoneras listas para VS Code, Chrome, Spotify y juegos.",
+      "claim": "La config inicial incluye Global, VS Code, Chrome, Spotify, Gamer y Creación, todas editables o borrables.",
+      "evidence": "ConfigService.CreateDefault + GamerProfile/SpotifyProfile/CreationProfile (6 botoneras)",
+      "limit": "Las semillas no se re-crean si el usuario las borra."
+    },
+    {
+      "id": "actions.catalog",
+      "area": "acciones",
+      "platform": "pc",
+      "title": "26 acciones sin programar",
+      "tagline": "Veintiséis acciones listas para arrastrar a la botonera.",
+      "claim": "El catálogo embebido define 26 tipos de acción en 10 categorías declaradas: atajos, texto, multimedia, volumen, apps, scripts, energía, perfil, navegador y portapapeles.",
+      "evidence": "shared/actionSchemas.json (26 kinds, 10 categorías, 8 con acciones) + ActionSchemaService",
+      "limit": "Edición y VS Code están declaradas sin acciones propias; se cubren con hotkey."
+    },
+    {
+      "id": "studio.sections",
+      "area": "studio",
+      "platform": "pc",
+      "title": "Ocho secciones de Studio",
+      "tagline": "Todo el control de VexaDeck en una sola ventana.",
+      "claim": "Studio cubre Inicio, Dispositivos, Modos, Pantalla, Botoneras, Apps, Telemetría y Sistema en una ventana WebView2 dedicada.",
+      "evidence": "studio-web/src/App.tsx (8 secciones) + npm run build OK el 2026-12-07",
+      "limit": "Sin prueba visual sección por sección en esta ronda."
+    },
+    {
+      "id": "studio.memory",
+      "area": "rendimiento",
+      "platform": "pc",
+      "title": "Ocho megas en reposo",
+      "tagline": "Cerrá Studio y la PC recupera toda la memoria.",
+      "claim": "Con la ventana cerrada no queda ningún proceso msedgewebview2 y el Core idle mide 8,8 MB; con un celular conectado, 16,4 MB.",
+      "evidence": "docs/RENDIMIENTO.md (escenarios B y C, tools/measure-ram.ps1, 3 muestras)",
+      "limit": "Medido en un solo equipo; con la ventana abierta el total ronda 122 MB por WebView2."
+    },
+    {
+      "id": "security.signed-channel",
+      "area": "seguridad",
+      "platform": "both",
+      "title": "Canal firmado con contador",
+      "tagline": "Cada mensaje va firmado y numerado, sin excepción.",
+      "claim": "HKDF + HMAC con contador monótono por conexión; los frames de control nunca se descartan y la telemetría atrasada sí.",
+      "evidence": "protocol/vectors/*.json + V2CryptoTest.kt (3 tests) + ProtocolVectorsTest.kt + ContextPipelineTests (orden de contador)",
+      "limit": "La prueba de emparejamiento completo con dos dispositivos sigue pendiente."
+    },
+    {
+      "id": "config.migration",
+      "area": "datos",
+      "platform": "pc",
+      "title": "Migración con backup",
+      "tagline": "Actualizar nunca te borra la configuración.",
+      "claim": "Toda migración escribe config.bak.json antes de tocar el archivo y reescribe claves viejas (profiles → boards) sin perder botoneras.",
+      "evidence": "ConfigMigrationTests.cs: MigrationKeepsUserBoardAndWritesBackup, LegacyKeysAreRenamedBeforeDeserialization",
+      "limit": "El backup se escribe en la primera escritura posterior a la migración."
+    },
+    {
+      "id": "phone.native-landscape",
+      "area": "app",
+      "platform": "phone",
+      "title": "App nativa horizontal",
+      "tagline": "Kotlin y Compose, horizontal e inmersiva, sin WebView.",
+      "claim": "La app Android es nativa (sin WebView ni Google Play Services), fija en horizontal e inmersiva.",
+      "evidence": "android/app/src/main/AndroidManifest.xml (sensorLandscape) + assembleRelease OK el 2026-12-07",
+      "limit": "El APK no se instaló en un dispositivo en esta ronda."
+    },
+    {
+      "id": "phone.widgets",
+      "area": "app",
+      "platform": "phone",
+      "title": "Nueve widgets",
+      "tagline": "Nueve widgets para armar tu pantalla principal.",
+      "claim": "Reproduciendo, Reloj, Telemetría, Mixer, App activa, Teclas rápidas, Salida de audio, Portapapeles y Temporizador, todos sobre una grilla 12×6.",
+      "evidence": "HomePage.kt (9 ramas) + DesignerSection.tsx (catálogo de 9) + PhonePreview.tsx",
+      "limit": "Sin prueba visual de los nueve en pantalla."
+    }
+  ]
+}

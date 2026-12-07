@@ -6,6 +6,9 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/
 ## [Sin publicar]
 
 ### Agregado
+- **Inventario de funciones verificadas**: `docs/FUNCIONES.md` recorre PC y celular con estado (✅ verificada · ⚠ parcial · ❌ no implementada), evidencia concreta y límite conocido; los números salen de contar el código. `marketing/features.json` contiene solo las 19 funciones ✅ que pueden usarse en material, y `marketing/CAPTURAS.md` fija la lista exacta de capturas y clips con su preparación.
+
+### Agregado
 - **Diagnóstico del contexto en vivo (E1→E4)**: cada cambio de ventana lleva un `corrId` que recorre detección, decisión, envío y confirmación. Studio → Sistema muestra la línea de tiempo, el estado del hook y del sondeo, `epoch`, versión y `caps` de cada celular, cola y descartes, y un botón **Simular app** (`POST /api/admin/context/simulate`). El celular muestra lo mismo en Ajustes → Diagnóstico (o 5 toques sobre el chip de la PC).
 - **`context.ack`**: el APK confirma después de dibujar (`applied=true`) o explica el descarte (`seq viejo`, `id desconocido`, `error de parseo`); ante un id desconocido pide `resync` solo.
 - **Autotest en vivo**: `tools/context-selftest.ps1` prueba simulación y detección real (Notepad y Calculadora), imprime PASS/FAIL por etapa y guarda todo en `logs/selftest-<fecha>.txt`.

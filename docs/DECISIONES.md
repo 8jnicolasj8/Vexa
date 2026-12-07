@@ -253,6 +253,16 @@ control se libera `CoreWebView2` y el entorno nativo se cierra con él; el
 
 ---
 
+## Inventario de funciones — Parte 2 (2026-12-07)
+
+- **Solo cuenta la evidencia, y la evidencia se escribe**: `docs/FUNCIONES.md` usa tres estados y cada fila lleva test, medición o paso manual. Un ⚠ significa «existe y compila pero no pasó por hardware»; no se puede publicar. Los ítems sin evidencia posible se marcan ❌ aunque el campo exista en la config (vibración de alertas, reordenar botones desde el celular).
+- **`marketing/features.json` es solo la lista de ✅**: 19 ítems verificados hoy. Se agregan los ⚠ cuando `docs/PRUEBAS.md` se corra en hardware y se anote la fecha; así la landing nunca adelanta una función no probada.
+- **Los números se cuentan, no se estiman**: 26 acciones (`shared/actionSchemas.json`), 9 widgets (`HomePage.kt`), 8 secciones de Studio (`App.tsx`), 3 modos y 6 botoneras semilla, 49 rutas internas. El script de conteo queda descrito al pie de cada tabla.
+- **El inventario no promete lo que el cliente viejo hace**: la PWA v1 sigue congelada y no tiene Modos, widgets ni contexto automático, por eso figura en «Lo que NO hace».
+- **`marketing/CAPTURAS.md` depende de la pasada manual**: se escribió la lista exacta (archivo, preparación, resolución y contenido) pero no se generaron capturas: sin teléfono no hay nada que fotografiar de forma honesta.
+
+---
+
 ## v0.3.0
 
 - **App Android con Expo + WebView**: se reutiliza el cliente web dentro del APK en lugar de reescribir la UI en React Native. Todo lo nuevo del cliente aparece automáticamente en la app.
