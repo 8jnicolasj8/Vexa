@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace VexaDeck.Server.Services;
 
 /// <summary>
-/// The shared context wire contract (protocol/vectors/*.json). Both the C#
+/// The shared context wire contract (shared/protocol/vectors/*.json). Both the C#
 /// server and the Kotlin app are tested against the same files, so a field
 /// rename cannot silently break one side.
 /// </summary>

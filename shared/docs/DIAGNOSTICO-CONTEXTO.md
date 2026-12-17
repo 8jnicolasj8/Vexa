@@ -16,7 +16,7 @@ Fecha: 2026-12-07 · Config de referencia: `%APPDATA%\VexaDeck\config.json` (v3,
    El servidor **sí** decidía bien en ese orden, pero lo hacía en **dos mensajes** y con estado **global**.
 3. **Tests nuevos** de resolver + servicio de contexto (24 en verde en `VexaDeck.Tests`).
 4. **Migración de la config real** en una copia temporal (`VEXADECK_REAL_CONFIG=...`): 18 reglas
-   globales, 0 conflictos (detalle en `docs/MIGRACION-CONFLICTOS.md`).
+   globales, 0 conflictos (detalle en `shared/docs/MIGRACION-CONFLICTOS.md`).
 
 ## Hipótesis (sección 3 del documento)
 
@@ -53,7 +53,7 @@ de existir para los otros. La config real aportaba además una asignación muert
 - **Android**: un solo `ContextState`; `seq` viejo se descarta; no hay `mode.set` en respuesta.
 - **Studio**: tabla global App → botonera → modo, indicador «Contexto actual», interruptor de
   `autoSwitch`, selector de fallback y botón «Registrar contexto» (`logs/context.trace.log`).
-- **Traza**: `VexaDeck.exe --trace-context` o Studio → Sistema → Registrar contexto.
+- **Traza**: `VexaStudio.exe --trace-context` o Studio → Sistema → Registrar contexto.
 
 ## Tests
 
@@ -81,5 +81,5 @@ Requiere el APK nuevo instalado en el celular y el Core compilado. Con `--trace-
 ## Ronda 2
 
 El fallo en el dispositivo se continuó en `DIAGNOSTICO-CONTEXTO-R2.md`: traza por etapas con
-`corrId`, `context.ack`, `epoch`, panel “Contexto en vivo” y `tools/context-selftest.ps1`.
+`corrId`, `context.ack`, `epoch`, panel “Contexto en vivo” y `Vexa-Studio/tools/context-selftest.ps1`.
 Los 5 pasos de esta sección se retoman recién cuando el autotest dé PASS en las cuatro etapas.

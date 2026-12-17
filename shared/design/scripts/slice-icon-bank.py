@@ -1,13 +1,13 @@
-"""Corta las planchas de iconos de design/buttons en PNG sueltos.
+"""Corta las planchas de iconos de shared/design/buttons en PNG sueltos.
 
 Cada plancha es una grilla de 5x4 iconos blancos sobre negro. El script
 convierte la luminancia en alfa (blanco + transparencia), recorta cada icono a
 su contenido, lo centra en un lienzo cuadrado de 256x256 con margen uniforme y
 lo escribe en las tres carpetas que lo consumen:
 
-- design/buttons/icons/            (fuente de verdad)
-- studio-web/public/icons/buttons/ (Studio: /studio/icons/buttons/…)
-- android/app/src/main/assets/icons/buttons/  (APK)
+- shared/design/buttons/icons/                              (fuente de verdad)
+- Vexa-Studio/studio-web/public/icons/buttons/             (Studio: /studio/icons/buttons/…)
+- VexaDeck/app/src/main/assets/icons/buttons/              (APK)
 """
 
 import json
@@ -16,12 +16,13 @@ import sys
 
 from PIL import Image
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE = os.path.join(ROOT, "design", "buttons")
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+SOURCE = os.path.join(ROOT, "shared", "design", "buttons")
 TARGETS = [
-    os.path.join(ROOT, "design", "buttons", "icons"),
-    os.path.join(ROOT, "studio-web", "public", "icons", "buttons"),
-    os.path.join(ROOT, "android", "app", "src", "main", "assets", "icons", "buttons"),
+    os.path.join(ROOT, "shared", "design", "buttons", "icons"),
+    os.path.join(ROOT, "Vexa-Studio", "studio-web", "public", "icons", "buttons"),
+    os.path.join(ROOT, "VexaDeck", "app", "src", "main", "assets", "icons", "buttons"),
 ]
 
 COLS = 5
@@ -101,9 +102,9 @@ def main() -> int:
                 shaded.save(os.path.join(target, f"{name}.png"), optimize=True)
             written.append(name)
 
-    index_file = os.path.join(ROOT, "studio-web", "src", "data", "iconBank.ts")
+    index_file = os.path.join(ROOT, "Vexa-Studio", "studio-web", "src", "data", "iconBank.ts")
     with open(index_file, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write("// Generado por tools/slice-icon-bank.py. No editar a mano.\n")
+        handle.write("// Generado por shared/design/scripts/slice-icon-bank.py. No editar a mano.\n")
         handle.write("export const ICON_BANK: string[] = [\n")
         for name in written:
             handle.write(f"  '{name}',\n")

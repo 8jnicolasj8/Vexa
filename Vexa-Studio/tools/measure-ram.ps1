@@ -28,7 +28,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$repoRoot = (Get-Item (Join-Path $PSScriptRoot '..')).FullName
+$studioRoot = (Get-Item (Join-Path $PSScriptRoot '..')).FullName
 if (-not $ExePath) {
     $candidates = @(
         (Join-Path $repoRoot 'server\src\VexaDeck.Server\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\VexaDeck.exe'),
@@ -36,9 +36,9 @@ if (-not $ExePath) {
     )
     $ExePath = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 }
-if (-not $ExePath -or -not (Test-Path $ExePath)) { throw "VexaDeck.exe not found. Build it or pass -ExePath." }
+if (-not $ExePath -or -not (Test-Path $ExePath)) { throw "VexaStudio.exe not found. Build it or pass -ExePath." }
 $ExePath = (Resolve-Path $ExePath).Path
-if (-not $DataDir) { $DataDir = Join-Path $repoRoot '.measure-data' }
+if (-not $DataDir) { $DataDir = Join-Path (Get-Item $studioRoot).Parent.FullName '.measure-data' }
 $DataDir = [System.IO.Path]::GetFullPath($DataDir)
 
 if (-not ('VexaDeck.Measure.Native' -as [type])) {

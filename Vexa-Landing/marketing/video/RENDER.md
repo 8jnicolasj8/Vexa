@@ -1,6 +1,6 @@
 # Render del video
 
-Proyecto HyperFrames en `marketing/video/`. **Esta es la versión animática (L2):** las grabaciones reales todavía no existen y cada una se reemplaza por un marco rotulado con el nombre exacto del clip.
+Proyecto HyperFrames en `Vexa-Landing/marketing/video/`. **Esta es la versión animática (L2):** las grabaciones reales todavía no existen y cada una se reemplaza por un marco rotulado con el nombre exacto del clip.
 
 ## Requisitos
 
@@ -9,7 +9,7 @@ Proyecto HyperFrames en `marketing/video/`. **Esta es la versión animática (L2
 - `npx hyperframes@0.8.222` (el proyecto fija esa versión)
 
 ```bash
-cd marketing/video
+cd Vexa-Landing/marketing/video
 npm install          # GSAP local
 ```
 
@@ -24,7 +24,7 @@ npm install          # GSAP local
 ## Renderizar
 
 ```bash
-cd marketing/video
+cd Vexa-Landing/marketing/video
 npx hyperframes@0.8.222 render -c index.html        -o out/promo-hero.mp4  -q draft
 npx hyperframes@0.8.222 render -c tiktok-main.html  -o out/tiktok-main.mp4 -q draft
 npx hyperframes@0.8.222 render -c loop-hero.html    -o out/loop-hero.mp4   -q draft
@@ -59,7 +59,7 @@ out/tiktok-main.mp4 h264  1080×1920  30/1  25.000 s
 
 ## Integrar las grabaciones reales
 
-1. Copiar los clips en `marketing/footage/` con los nombres de `footage/LEEME.md`.
+1. Copiar los clips en `Vexa-Landing/marketing/footage/` con los nombres de `footage/LEEME.md`.
 2. En cada composición, reemplazar el `<div class="clipbox">…</div>` por:
 
    ```html
@@ -76,7 +76,7 @@ out/tiktok-main.mp4 h264  1080×1920  30/1  25.000 s
 
 Todavía no hay audio. Al integrarlo:
 
-- Pista CC0 o libre de derechos, tempo 100–125 BPM; registrar en `marketing/CREDITS.md`.
+- Pista CC0 o libre de derechos, tempo 100–125 BPM; registrar en `Vexa-Landing/marketing/CREDITS.md`.
 - Click sutil por pulsación (CC0 o sintetizado).
 - Normalizar: `-af loudnorm=I=-14:TP=-1.5:LRA=11`.
 - Exportar dos versiones por pieza vertical: con música y `*-nomusic.mp4`.

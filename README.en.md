@@ -1,6 +1,6 @@
 # VexaDeck 🎛️
 
-![VexaDeck](docs/assets/vexadeck-logo.png)
+![VexaDeck](shared/docs/assets/vexadeck-logo.png)
 
 Local LAN macro deck and hardware telemetry monitor for Windows. Turn any phone or tablet into your personal stream deck with zero cloud dependencies and absolute privacy.
 
@@ -37,7 +37,7 @@ Download `VexaDeck-Setup-1.1.1.exe` from the Releases section or build it using 
 Download and extract `VexaDeck-1.1.1-portable.zip` anywhere. Configuration and runtime data are stored locally in the `data/` subfolder.
 
 ### Option 3: Android App
-Download `VexaDeck-Android.apk` from the release, allow installing from unknown sources and scan the QR in **Panel → Pair → Android (app)**. Android 8+ and no certificate required. Build and signing details in [`docs/ANDROID.md`](docs/ANDROID.md).
+Download `VexaDeck-Android.apk` from the release, allow installing from unknown sources and scan the QR in **Panel → Pair → Android (app)**. Android 8+ and no certificate required. Build and signing details in [`docs/ANDROID.md`](shared/docs/ANDROID.md).
 
 ---
 
@@ -53,7 +53,7 @@ Download `VexaDeck-Android.apk` from the release, allow installing from unknown 
 
 Run the automated build script:
 ```powershell
-powershell -ExecutionPolicy Bypass -File installer/build.ps1
+powershell -ExecutionPolicy Bypass -File Vexa-Studio/installer/build.ps1
 ```
 
 The script compiles the web client, publishes the self-contained .NET server, and outputs both the portable `.zip` and the installer `.exe` into the `dist/` directory.

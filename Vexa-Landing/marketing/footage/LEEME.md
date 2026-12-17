@@ -1,6 +1,6 @@
 # Guía de grabación
 
-Los archivos van en esta carpeta (`marketing/footage/`) con **estos nombres exactos**. La composición los busca por nombre: si falta uno, muestra su marcador en el animático.
+Los archivos van en esta carpeta (`Vexa-Landing/marketing/footage/`) con **estos nombres exactos**. La composición los busca por nombre: si falta uno, muestra su marcador en el animático.
 
 ## Cómo grabar
 
@@ -37,7 +37,7 @@ scrcpy --no-audio --max-fps=60 --record=01-deck-horizontal.mp4
 | `08-varias-pcs.mp4` | Chip de PC → "Mis PCs" → cambiar entre 2 PCs y ver cómo cambia la botonera | **v0.3** |
 | `09-usb.mp4` | Enchufar el cable (plano del cable + celular), ícono USB en la barra, WiFi apagado y todo sigue funcionando | **v0.3** |
 
-Los clips 08 y 09 necesitan un release 0.3.0 instalado. Hasta entonces no se incluyen (ver `website/src/data/features.json`).
+Los clips 08 y 09 necesitan un release 0.3.0 instalado. Hasta entonces no se incluyen (ver `Vexa-Landing/src/data/features.json`).
 
 ## Zonas seguras para TikTok (9:16, 1080×1920)
 
@@ -52,4 +52,4 @@ Texto y elementos clave dentro del centro. Verificar con la plantilla de zonas s
 
 1. Copiar los archivos acá con el nombre exacto.
 2. Avisar para integrar: la composición detecta el archivo y reemplaza el marcador.
-3. Revisar el render con `ffprobe` y extraer cuadros (`marketing/video/RENDER.md`).
+3. Revisar el render con `ffprobe` y extraer cuadros (`Vexa-Landing/marketing/video/RENDER.md`).

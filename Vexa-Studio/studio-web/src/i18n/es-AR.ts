@@ -1,7 +1,7 @@
 // All visible Studio copy lives here. Components never inline user-facing text.
 export const esAR: Record<string, string> = {
   'app.name': 'VexaDeck',
-  'app.studio': 'VexaDeck Studio',
+  'app.studio': 'Vexa Studio',
   'app.modeLabel': 'Modo {name}',
 
   'common.save': 'Guardar',
@@ -94,7 +94,7 @@ export const esAR: Record<string, string> = {
   'nav.expand': 'Expandir barra lateral',
   'nav.section': 'Sección',
 
-  'titlebar.drag': 'VexaDeck Studio',
+  'titlebar.drag': 'Vexa Studio',
   'titlebar.demo': 'Modo demo: el Core no responde. Los cambios quedan solo en esta ventana.',
   'titlebar.connect': 'Conectar con el Core',
   'titlebar.unsaved': 'Tenés cambios sin guardar',
@@ -172,7 +172,7 @@ export const esAR: Record<string, string> = {
   'home.recent': 'Actividad reciente',
   'home.recentEmpty': 'Todavía no hay actividad en esta sesión.',
   'home.demoNotice':
-    'Estás viendo datos de demostración porque el Core no respondió. Iniciá VexaDeck y reintentá.',
+    'Estás viendo datos de demostración porque el Core no respondió. Iniciá Vexa Studio y reintentá.',
   'home.reconnect': 'Reintentar conexión',
   'home.modeSummary': 'Resumen del modo',
   'home.deviceSummary': 'Conexiones',
@@ -747,7 +747,7 @@ export const esAR: Record<string, string> = {
   'system.demoNotice': 'El Core no está disponible; las acciones del sistema se simulan.',
   'system.studioPath': 'Ruta de Studio',
   'system.studioPathBody': 'Studio se sirve en http://127.0.0.1:47802/studio/.',
-  'system.about': 'Acerca de VexaDeck',
+  'system.about': 'Acerca de Vexa Studio',
   'system.aboutBody': 'Instrumento de estudio para tu escritorio. Windows 10/11 · WebView2.',
   'system.connected': 'Core conectado',
   'system.disconnected': 'Core no disponible',
@@ -845,7 +845,7 @@ export const esAR: Record<string, string> = {
   'toast.conflict': 'Otro cliente guardó cambios',
   'toast.conflictBody': 'Se recargó la configuración más reciente del servidor.',
   'toast.demoSave': 'Modo demo: el cambio quedó solo en esta ventana.',
-  'toast.apiOffline': 'El Core no responde. Revisá que VexaDeck esté abierto.',
+  'toast.apiOffline': 'El Core no responde. Revisá que Vexa Studio esté abierto.',
   'toast.copyError': 'No se pudo copiar al portapapeles.',
   'toast.actionDone': 'Acción completada.',
   'toast.actionError': 'No se pudo completar la acción.',
@@ -1012,9 +1012,9 @@ export const esAR: Record<string, string> = {
   'placeholder.snippet': 'Texto que se pegará tal cual…',
   'help.audioDevicePool': 'Si no marcás ninguno, se usan todos los dispositivos activos.',
   'help.pastePlain':
-    'Pega solo texto sin formato: se pierden negritas, colores y enlaces. Si la ventana activa corre como administrador y VexaDeck no, la tecla no llega.',
+    'Pega solo texto sin formato: se pierden negritas, colores y enlaces. Si la ventana activa corre como administrador y Vexa Studio no, la tecla no llega.',
   'help.snippet':
-    'El texto se guarda en tu archivo de configuración. Si la ventana activa corre como administrador y VexaDeck no, la tecla no llega.',
+    'El texto se guarda en tu archivo de configuración. Si la ventana activa corre como administrador y Vexa Studio no, la tecla no llega.',
   'warn.snippet': 'No guardes contraseñas: el texto queda en tu archivo de configuración.',
 
   'editor.row': 'Fila',

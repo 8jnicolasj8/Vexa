@@ -216,7 +216,7 @@ internal sealed class NativeTray : IDisposable
             uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP,
             uCallbackMessage = WM_TRAY,
             hIcon = _icon,
-            szTip = "VexaDeck — servidor activo",
+            szTip = "Vexa Studio — servidor activo",
             szInfo = "",
             szInfoTitle = "",
             uTimeoutOrVersion = 4
@@ -296,7 +296,7 @@ internal sealed class NativeTray : IDisposable
         var menu = CreatePopupMenu();
         try
         {
-            AppendMenuW(menu, MF_STRING, MenuOpen, "Abrir VexaDeck Studio");
+            AppendMenuW(menu, MF_STRING, MenuOpen, "Abrir Vexa Studio");
             AppendMenuW(menu, MF_STRING, MenuPair, "Emparejar celular");
             AppendMenuW(menu, MF_STRING, MenuFolder, "Abrir carpeta de datos");
             AppendMenuW(menu, MF_SEPARATOR, 0, "");

@@ -9,7 +9,7 @@ Todo recurso de terceros usado en la landing, el video y el material promocional
 | Inter (400, 600, 700) | Landing y video | SIL Open Font License 1.1 | https://github.com/rsms/inter |
 | JetBrains Mono (500, 700) | Landing y video | SIL Open Font License 1.1 | https://github.com/JetBrains/JetBrainsMono |
 
-Los `.woff2` se copiaron del propio cliente web de VexaDeck (`website/public/fonts/`), sin CDN.
+Los `.woff2` se copiaron del propio cliente web de VexaDeck (`Vexa-Landing/public/fonts/`), sin CDN.
 
 ## Software
 

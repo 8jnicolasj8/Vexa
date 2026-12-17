@@ -52,7 +52,7 @@
 }
 
 @theme {
-  /* Obsidiana + Brasa — mirrors design/tokens.json */
+  /* Obsidiana + Brasa — mirrors shared/design/tokens.json */
   --color-bg: #0b0c0f;
   --color-panel: #14161b;
   --color-surface: #1c1f26;

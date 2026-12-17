@@ -1,13 +1,13 @@
 # Capturas para marketing — VexaDeck 2.0.0
 
 > Lista de material visual a producir. **No es una captura de lo que hay hoy**: es el
-> plan exacto para sacarlas cuando la pasada de `docs/PRUEBAS.md` esté hecha.
-> Regla: no se publica una captura de algo que no esté ✅ en `docs/FUNCIONES.md`.
+> plan exacto para sacarlas cuando la pasada de `shared/docs/PRUEBAS.md` esté hecha.
+> Regla: no se publica una captura de algo que no esté ✅ en `shared/docs/FUNCIONES.md`.
 
 ## Antes de empezar
 
-1. Correr `docs/PRUEBAS.md` completo en hardware real y anotar la fecha.
-2. Correr `tools/context-selftest.ps1` con el teléfono conectado.
+1. Correr `shared/docs/PRUEBAS.md` completo en hardware real y anotar la fecha.
+2. Correr `Vexa-Studio/tools/context-selftest.ps1` con el teléfono conectado.
 3. Config de demo: modos **Normal**, **Gaming**, **Creación**; botoneras **Global**,
    **Código** y **Juegos**; `appMap`: `chrome.exe → Global`, `code.exe → Código`,
    `notepad.exe → Juegos` (sustituto de un juego).
@@ -22,7 +22,7 @@ Convenciones:
   toda la serie.
 - PC: ventana de **Studio a 1180×760** con escala de Windows al **100 %**. Captura del
   rectángulo de la ventana, sin escritorio alrededor.
-- Nombres exactos de archivo, en `marketing/footage/`.
+- Nombres exactos de archivo, en `Vexa-Landing/marketing/footage/`.
 
 ---
 
@@ -55,7 +55,7 @@ Convenciones:
 | `pc_apps.png` | **Apps** con `chrome.exe`, `code.exe` y `notepad.exe` | Tabla app → botonera → modo, indicador «Contexto actual» y ningún duplicado. |
 | `pc_telemetria.png` | **Telemetría** con una alerta de CPU seleccionada | Métricas en vivo, umbral y vista previa de la alerta. |
 | `pc_sistema.png` | **Sistema** | `autoSwitch` activo, fallback `keepMode`, «Registrar contexto» y ruta de la traza. |
-| `pc_bandeja_menu.png` | Clic derecho en el ícono de la bandeja | Menú con «Abrir VexaDeck Studio», «Abrir carpeta de datos» y «Salir». |
+| `pc_bandeja_menu.png` | Clic derecho en el ícono de la bandeja | Menú con «Abrir Vexa Studio», «Abrir carpeta de datos» y «Salir». |
 | `pc_instalador.png` | Ejecutar `VexaDeck-Setup-2.0.0.exe` sin avanzar | Primera pantalla del instalador con el nombre y la versión correctos. |
 
 ## Clips de pantalla (celular, ≤ 10 s, sin audio)
@@ -72,8 +72,8 @@ Grabar en el mismo dispositivo y recorte que las capturas; 60 fps si se puede.
 
 ## Checklist de aceptación
 
-- [ ] Cada archivo existe en `marketing/footage/` con el nombre exacto de esta lista.
-- [ ] Ninguna captura muestra una función en estado ⚠ o ❌ de `docs/FUNCIONES.md`.
+- [ ] Cada archivo existe en `Vexa-Landing/marketing/footage/` con el nombre exacto de esta lista.
+- [ ] Ninguna captura muestra una función en estado ⚠ o ❌ de `shared/docs/FUNCIONES.md`.
 - [ ] Sin datos personales: ni nombres reales de PC, ni IPs públicas, ni rutas de usuario.
 - [ ] Sin obras con derechos en carátulas ni en la música de los clips.
 - [ ] Las tres capturas de home usan la misma sesión de luz y el mismo encuadre.

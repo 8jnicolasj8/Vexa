@@ -3,21 +3,21 @@
 
 > **Documento para el agente de código (Codex / Antigravity).** Leelo completo antes de escribir una línea.
 > Describe el **destino** de VexaDeck (antes OpenDeck / NexoDeck). El proyecto **ya existe**: tu primer trabajo es **explorar el repo** y decidir qué se reutiliza y qué se reescribe (sección 0).
-> Las secciones marcadas **[CERRADO]** son decisiones tomadas y fundamentadas: no las rediscutas. Lo no especificado: elegí el default más simple y anotalo en `docs/DECISIONES.md`.
+> Las secciones marcadas **[CERRADO]** son decisiones tomadas y fundamentadas: no las rediscutas. Lo no especificado: elegí el default más simple y anotalo en `shared/docs/DECISIONES.md`.
 
 ---
 
 ## 0. Reglas para el agente
 
-1. **Antes de planificar**: recorré el repo y creá `docs/ESTADO-ACTUAL.md` (qué hay: servidor, panel, PWA, `mobile/` en Expo si existe, multi-PC, USB, protocolo v2, instalador, landing/marketing). Este documento es el destino; el estado actual decide la ruta de migración.
+1. **Antes de planificar**: recorré el repo y creá `shared/docs/ESTADO-ACTUAL.md` (qué hay: servidor, panel, PWA, `VexaDeck/mobile/` en Expo si existe, multi-PC, USB, protocolo v2, instalador, landing/marketing). Este documento es el destino; el estado actual decide la ruta de migración.
 2. Trabajá **por milestones, en orden** (sección 13). Cada uno debe compilar, pasar sus tests y cumplir su criterio de aceptación antes de pasar al siguiente.
 3. **Nombre [CERRADO]**: **VexaDeck**. Una única fuente: `brand.json` (nombre, tagline, repo, colores). Nada de nombres viejos hardcodeados.
 4. **Cero llamadas a internet** desde la app y **cero telemetría** (promesa de producto). Excepciones, ambas **opt-in y con clic explícito del usuario**: descarga de ADB (USB) y, más adelante, el login de Spotify Web API (sección 2.5).
 5. **No perder datos del usuario**: toda migración hace backup (`config.bak.json`) y conserva botones, perfiles, alertas y scripts.
 6. UI en español (Argentina), código y comentarios en inglés, todo texto por i18n.
 7. **Open source limpio**: sin servicios propietarios en Android (sin Google Play Services, sin Firebase) para que sea publicable en F-Droid; licencias de fuentes, íconos y librerías registradas en `THIRD-PARTY-NOTICES.md`.
-8. **Medí antes de afirmar**: ninguna cifra de RAM, latencia o rendimiento en README/landing sin una medición documentada en `docs/RENDIMIENTO.md`.
-9. No agregues funciones fuera de este documento. Las ideas nuevas van a `docs/IDEAS.md`. El apéndice B es una lista de **ideas candidatas que NO se implementan** sin confirmación del usuario.
+8. **Medí antes de afirmar**: ninguna cifra de RAM, latencia o rendimiento en README/landing sin una medición documentada en `shared/docs/RENDIMIENTO.md`.
+9. No agregues funciones fuera de este documento. Las ideas nuevas van a `shared/docs/IDEAS.md`. El apéndice B es una lista de **ideas candidatas que NO se implementan** sin confirmación del usuario.
 
 ---
 
@@ -29,7 +29,7 @@
 | Un tablero por app, telemetría en 4 medidores laterales | **Dos pantallas**: **Principal** (widgets + Modos) y **Botonera** (grilla + telemetría minimalista abajo), con deslizamiento horizontal |
 | "Perfiles" | **Modos** (Normal, Gaming, Creación…) que agrupan pantalla principal, botoneras por app, telemetría y color |
 | Música: botones multimedia | **Widget "Reproduciendo"** completo: carátula, título, artista, álbum, progreso, controles |
-| Panel de administración en navegador embebido | **VexaDeck Studio**: ventana de escritorio dedicada, rediseñada, con editor visual de Modos / Widgets / Botoneras / Apps |
+| Panel de administración en navegador embebido | **Vexa Studio**: ventana de escritorio dedicada, rediseñada, con editor visual de Modos / Widgets / Botoneras / Apps |
 | Estética neón verde, industrial | **Nuevo sistema visual "Obsidiana + Brasa"** (sección 10) |
 | .NET 8 | **.NET 10 LTS** |
 
@@ -57,11 +57,11 @@ Se **mantienen** (ya existentes, sin reescribir salvo adaptación): detección d
 | Seguridad de memoria | Gestionada (GC) | Garantizada por el compilador | Rust (no crítico acá) |
 
 **Veredicto:** **C# sobre .NET 10 para el Core y el host de Studio.** **No migrar a Rust en esta versión.** El problema de RAM que sí duele (WebView2) se resuelve con la **separación de procesos** (2.3), no cambiando de lenguaje.
-**Puerta de reevaluación (dato, no opinión):** al terminar M1, medir el **Private Working Set del Core en reposo** (sin Studio ni celular) y registrarlo en `docs/RENDIMIENTO.md`. Si tras aplicar los ajustes de 11.2 supera **80 MB**, abrir `docs/RUST-EVALUACION.md` con un análisis de reescribir **solo el Core** en Rust con los sensores como *sidecar* .NET, y decidir con números. Experimento opcional (no obligatorio): probar **NativeAOT** del Core; si algo falla (reflexión, COM), descartarlo y anotarlo.
+**Puerta de reevaluación (dato, no opinión):** al terminar M1, medir el **Private Working Set del Core en reposo** (sin Studio ni celular) y registrarlo en `shared/docs/RENDIMIENTO.md`. Si tras aplicar los ajustes de 11.2 supera **80 MB**, abrir `shared/docs/RUST-EVALUACION.md` con un análisis de reescribir **solo el Core** en Rust con los sensores como *sidecar* .NET, y decidir con números. Experimento opcional (no obligatorio): probar **NativeAOT** del Core; si algo falla (reflexión, COM), descartarlo y anotarlo.
 
-### 2.3 Procesos: un solo `VexaDeck.exe`, dos modos
-- **Core** (`VexaDeck.exe`, por defecto / `--background`): bandeja, servidor WebSocket/HTTP, sensores, sesión multimedia, audio, detección de app activa, alertas. **Siempre vivo; liviano.**
-- **Studio** (`VexaDeck.exe --studio`): **proceso aparte** con la ventana (WinForms + WebView2). Lo lanza el Core desde la bandeja; **al cerrar la ventana el proceso termina** y libera todo WebView2. Studio es una UI sobre la API local `127.0.0.1:47802` (instancia única).
+### 2.3 Procesos: un solo `VexaStudio.exe`, dos modos
+- **Core** (`VexaStudio.exe`, por defecto / `--background`): bandeja, servidor WebSocket/HTTP, sensores, sesión multimedia, audio, detección de app activa, alertas. **Siempre vivo; liviano.**
+- **Studio** (`VexaStudio.exe --studio`): **proceso aparte** con la ventana (WinForms + WebView2). Lo lanza el Core desde la bandeja; **al cerrar la ventana el proceso termina** y libera todo WebView2. Studio es una UI sobre la API local `127.0.0.1:47802` (instancia única).
 - **El Core no debe cargar WinForms ni WebView2.** Bandeja con `Shell_NotifyIcon` + menú nativo vía **CsWin32** (hilo propio con *message loop*). **Respaldo:** si resulta demasiado frágil, usar `NotifyIcon` de WinForms, **medir** y anotar la diferencia.
 - Una instalación, un ejecutable: portable e instalador contienen el mismo `.exe`.
 
@@ -76,7 +76,7 @@ Se **mantienen** (ya existentes, sin reescribir salvo adaptación): detección d
 | Reutilizar el cliente web | No | **Sí** | No |
 | Solo Android (requisito) | **Ideal** | Sobredimensionado | Sobredimensionado |
 
-**Veredicto: Kotlin + Compose.** El costo es mantener la UI del celular y la **vista previa** de Studio por separado: se mitiga con **tokens de diseño compartidos** (generados desde un único `tokens.json`, sección 10) y reglas de layout documentadas (`design/LAYOUT.md`). Si existe `mobile/` en Expo, **reemplazalo**: reutilizá solo su lógica de protocolo (v2, firmas, descubrimiento, USB) portándola a Kotlin y verificándola con los **mismos vectores de prueba**.
+**Veredicto: Kotlin + Compose.** El costo es mantener la UI del celular y la **vista previa** de Studio por separado: se mitiga con **tokens de diseño compartidos** (generados desde un único `tokens.json`, sección 10) y reglas de layout documentadas (`shared/design/LAYOUT.md`). Si existe `VexaDeck/mobile/` en Expo, **reemplazalo**: reutilizá solo su lógica de protocolo (v2, firmas, descubrimiento, USB) portándola a Kotlin y verificándola con los **mismos vectores de prueba**.
 **`applicationId`: `app.vexadeck.android`** (leído de un único lugar de configuración). `minSdk 26`, `targetSdk` la última estable.
 
 ### 2.5 Spotify: estrategia **[CERRADO]**
@@ -100,8 +100,8 @@ Se **mantienen** (ya existentes, sin reescribir salvo adaptación): detección d
 | Persistencia | `config.json` atómico + backup en `<DataDir>` (migraciones versionadas) |
 | Studio (UI de escritorio) | React 18 + Vite + TypeScript + Tailwind, Zustand, `@dnd-kit`, Framer Motion, i18next |
 | Android | Kotlin, Jetpack Compose (BOM última estable), Coroutines/Flow, OkHttp (WebSocket), kotlinx.serialization, DataStore, Coil, `androidx.palette`, CameraX + **ZXing** (QR, Apache-2.0; sin ML Kit), `NsdManager` (mDNS) |
-| Protocolo | JSON Schema como **fuente única** (`protocol/`) con generación de tipos para C#, TypeScript y Kotlin |
-| Diseño | `design/tokens.json` como fuente única → CSS variables (Studio) y `Theme` de Compose (Android) por script |
+| Protocolo | JSON Schema como **fuente única** (`shared/protocol/`) con generación de tipos para C#, TypeScript y Kotlin |
+| Diseño | `shared/design/tokens.json` como fuente única → CSS variables (Studio) y `Theme` de Compose (Android) por script |
 | Tests | xUnit · Vitest · JUnit + Turbine · pruebas de Compose · **tests de capturas** (Paparazzi o Roborazzi) · vectores del protocolo |
 | Instalador | Inno Setup 6 (sin cambios de concepto) |
 
@@ -109,13 +109,13 @@ Se **mantienen** (ya existentes, sin reescribir salvo adaptación): detección d
 ```
 vexadeck/
 ├─ brand.json · LICENSE · README.md · README.en.md · SECURITY.md · CONTRIBUTING.md · CHANGELOG.md
-├─ protocol/      (schema JSON, vectores de prueba, CHANGELOG del protocolo, scripts de generación)
-├─ design/        (tokens.json, fonts/, icons/, LAYOUT.md, galería de componentes)
+├─ shared/protocol/      (schema JSON, vectores de prueba, CHANGELOG del protocolo, scripts de generación)
+├─ shared/design/        (tokens.json, fonts/, icons/, LAYOUT.md, galería de componentes)
 ├─ windows/       (VexaDeck.sln, src/VexaDeck.App, tests/)
-├─ studio-web/    (panel de Studio)
-├─ android/       (app nativa Kotlin + Compose)
+├─ Vexa-Studio/studio-web/    (panel de Studio)
+├─ VexaDeck/       (app nativa Kotlin + Compose)
 ├─ legacy-pwa/    (cliente web v1 congelado, si existe)
-├─ installer/ · docs/ · website/ · marketing/ · .github/
+├─ Vexa-Studio/installer/ · shared/docs/ · Vexa-Landing/ · Vexa-Landing/marketing/ · .github/
 ```
 
 ---
@@ -173,7 +173,7 @@ La **seguridad de v2 no cambia** (emparejamiento `pair2`, `hello2`, sobres firma
 
 - La carátula se sirve por HTTP **direccionada por contenido**: `/media/art/{artHash}.jpg` (caché inmutable). Nada binario por el WebSocket.
 - Telemetría y `media.state` solo fluyen mientras el celular marca la PC como activa (`view:true`); las alertas llegan siempre.
-- Documentá todo en `protocol/` y `docs/PROTOCOLO.md`; el esquema JSON es la fuente de los tipos de C#, TypeScript y Kotlin.
+- Documentá todo en `shared/protocol/` y `shared/docs/PROTOCOLO.md`; el esquema JSON es la fuente de los tipos de C#, TypeScript y Kotlin.
 
 ---
 
@@ -258,7 +258,7 @@ Un **Modo** agrupa: **pantalla principal** (widgets y posiciones), **botoneras**
 
 ---
 
-## 9. VexaDeck Studio (Windows) **[CERRADO]**
+## 9. Vexa Studio (Windows) **[CERRADO]**
 
 **Ventana dedicada** (proceso `--studio`, 2.3): 1180×760 inicial, mínimo 1000×660, recuerda tamaño y posición, barra de título oscura, ícono propio, **sin barra del navegador**, navegación externa bloqueada, DevTools solo con `--dev`. Si falta el runtime de WebView2, el instalador lo instala; si aun así falta, se abre en el navegador predeterminado con aviso.
 
@@ -280,7 +280,7 @@ Un **Modo** agrupa: **pantalla principal** (widgets y posiciones), **botoneras**
 8. **Sistema**: puertos, inicio con Windows, **carpeta de datos**, fuente de medios (`auto / Spotify / app`), exportar / importar configuración, registros, versión y licencias.
 
 ### 9.3 Vista previa fiel
-La vista previa del celular usa los **mismos tokens** y las **mismas reglas de layout** que Android (`design/LAYOUT.md`). Habrá **tests de capturas** de las dos implementaciones con los mismos datos de ejemplo; una diferencia visible rompe el test. Las animaciones no tienen que ser idénticas.
+La vista previa del celular usa los **mismos tokens** y las **mismas reglas de layout** que Android (`shared/design/LAYOUT.md`). Habrá **tests de capturas** de las dos implementaciones con los mismos datos de ejemplo; una diferencia visible rompe el test. Las animaciones no tienen que ser idénticas.
 
 ---
 
@@ -288,7 +288,7 @@ La vista previa del celular usa los **mismos tokens** y las **mismas reglas de l
 
 **Concepto:** instrumento de estudio sobrio. Superficies mate casi negras, **una sola señal cálida** (brasa) y un turquesa para estados "ok". Sin neón, sin brillos ciberpunk, sin degradados decorativos. Teclas que parecen **teclas físicas** (relieve sutil) con una luz que se enciende **por debajo**.
 
-### 10.1 Color (`design/tokens.json`)
+### 10.1 Color (`shared/design/tokens.json`)
 ```
 bg            #0B0C0F   obsidiana
 surface-1     #14161B   tarjetas y paneles
@@ -336,7 +336,7 @@ Descripciones de contenido (TalkBack) en teclas y widgets, objetivos táctiles �
 
 ## 11. Rendimiento y robustez
 
-1. **Medición base (antes de tocar nada)**: `tools/measure-ram.ps1` reporta Private Working Set del Core y de todo hijo `msedgewebview2.exe` en tres escenarios: Studio abierto, Studio cerrado, Studio cerrado + celular conectado. Guardar en `docs/RENDIMIENTO.md` (antes / después).
+1. **Medición base (antes de tocar nada)**: `Vexa-Studio/tools/measure-ram.ps1` reporta Private Working Set del Core y de todo hijo `msedgewebview2.exe` en tres escenarios: Studio abierto, Studio cerrado, Studio cerrado + celular conectado. Guardar en `shared/docs/RENDIMIENTO.md` (antes / después).
 2. **Ajustes del Core (medir cada uno y conservar solo los que ayudan)**: GC de estación de trabajo sin concurrencia, `TieredPGO` desactivado, `System.GC.ConserveMemory`, `InvariantGlobalization` si no rompe formatos, sin WinForms/WebView2 cargados, una única compactación al cerrar Studio. Prohibido recortar el *working set* de forma periódica.
 3. **No trabajar si nadie mira**: sin celular ni Studio no se sondean sensores ni sesión multimedia; el seguimiento de ventana activa es por eventos (el sondeo es solo respaldo).
 4. **Memoria acotada**: portapapeles 10 × 10 KB; carátulas e íconos en disco, direccionados por contenido; **cola de envío acotada por cliente** (si un celular va lento, se descarta telemetría atrasada); buffers reutilizados.
@@ -360,7 +360,7 @@ Novedades:
 
 | # | Contenido | Aceptación |
 |---|---|---|
-| **M0** | Explorar repo → `ESTADO-ACTUAL.md`. **Renombrar a VexaDeck** (nombres visibles, espacios de nombres, `VexaDeck.exe`, carpeta de datos `%AppData%\VexaDeck` con **copia** desde la anterior, tarea programada, reglas de firewall, esquema `vexadeck://`, servicio mDNS `_vexadeck._tcp`, `applicationId`, **AppId nuevo** del instalador) y actualizar `brand.json`. **Subir a .NET 10.** Regenerar vectores del protocolo | Compila y los tests pasan; la config del usuario migró sin pérdidas; re-emparejar dispositivos es aceptable |
+| **M0** | Explorar repo → `ESTADO-ACTUAL.md`. **Renombrar a VexaDeck** (nombres visibles, espacios de nombres, `VexaStudio.exe`, carpeta de datos `%AppData%\VexaDeck` con **copia** desde la anterior, tarea programada, reglas de firewall, esquema `vexadeck://`, servicio mDNS `_vexadeck._tcp`, `applicationId`, **AppId nuevo** del instalador) y actualizar `brand.json`. **Subir a .NET 10.** Regenerar vectores del protocolo | Compila y los tests pasan; la config del usuario migró sin pérdidas; re-emparejar dispositivos es aceptable |
 | **M1** | Medición base de RAM; **separar Core y Studio** (2.3); bandeja sin WinForms en el Core | Cerrar Studio deja **cero** `msedgewebview2.exe` hijos; tabla antes/después; valor de la puerta Rust registrado |
 | **M2** | Esquema JSON del protocolo + generación de tipos; **modelo v3 + migración**; `MediaService` (SMTC) con `media.state` / `media.cmd`; mensajes de Modos y `board.*` | Tests de migración y de protocolo; con Spotify de escritorio sonando llegan título, artista, álbum, carátula y progreso, y play/siguiente/anterior/seek funcionan |
 | **M3** | **Sistema de diseño**: `tokens.json`, generación a CSS y Compose, fuentes e íconos empaquetados, galería de componentes en Studio y en Android | Galería con todos los componentes; test de capturas pasando en ambos lados |
@@ -369,10 +369,10 @@ Novedades:
 | **M6** | **Utilidades**: portapapeles bidireccional + historial, widgets `clipboard` y `timer`, **alertas** (reglas, banners, vibración por severidad, silenciar) | Alerta crítica simulada vibra y muestra banner; el texto va y viene entre PC y celular con el teclado apaisado sin taparse |
 | **M7** | **Studio rediseñado**: shell, Modos, **diseñador de Home**, Botoneras, Apps, Telemetría y alertas, Dispositivos, Sistema, vista previa fiel | Crear un modo nuevo, diseñar su pantalla principal arrastrando widgets, asignar botoneras a apps y verlo en el celular al instante |
 | **M8** | **Varias PCs y USB** en la app nativa (apéndice A) | Dos PCs conectadas a la vez con cambio instantáneo; conexión por cable con WiFi apagado |
-| **M9** | Pulido y calidad: objetivos de RAM y fotogramas, accesibilidad, tests de capturas, instalador + portable + APK firmado con nombres estables, CHANGELOG 1.0.0, `docs/` y README | Checklist de la sección 14 |
+| **M9** | Pulido y calidad: objetivos de RAM y fotogramas, accesibilidad, tests de capturas, instalador + portable + APK firmado con nombres estables, CHANGELOG 1.0.0, `shared/docs/` y README | Checklist de la sección 14 |
 | **M10** | *(Opcional, posponible)* `SpotifyWebApiProvider` opt-in (Me gusta, cola, dispositivos) y reglas automáticas de modo | No bloquea el 1.0 |
 
-**Pruebas manuales obligatorias** (`docs/PRUEBAS.md`): rotar 180° el celular; recorte de pantalla; gesto Atrás desde el borde; deslizar mientras se mueve un fader; teclado en horizontal; reconexión tras apagar el WiFi; cambiar de modo y de app a la vez; Spotify sin abrir; cerrar y abrir Studio 10 veces y comprobar que no queda ningún proceso colgado.
+**Pruebas manuales obligatorias** (`shared/docs/PRUEBAS.md`): rotar 180° el celular; recorte de pantalla; gesto Atrás desde el borde; deslizar mientras se mueve un fader; teclado en horizontal; reconexión tras apagar el WiFi; cambiar de modo y de app a la vez; Spotify sin abrir; cerrar y abrir Studio 10 veces y comprobar que no queda ningún proceso colgado.
 
 ---
 
@@ -388,7 +388,7 @@ Novedades:
 - [ ] Varias PCs y USB funcionando; la config mostrada es la de la PC activa.
 - [ ] Sistema visual "Obsidiana + Brasa" aplicado por igual en Android y Studio (tokens únicos, tests de capturas).
 - [ ] Sin servicios propietarios en Android; fuentes e íconos con licencias registradas.
-- [ ] Instalador y portable; APK firmado; `docs/RENDIMIENTO.md` con mediciones reales.
+- [ ] Instalador y portable; APK firmado; `shared/docs/RENDIMIENTO.md` con mediciones reales.
 - [ ] Sin llamadas a internet salvo las dos opt-in descritas.
 
 ---

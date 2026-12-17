@@ -4,7 +4,7 @@ Manifiestos preparados. **Los PR los envía el usuario.** Reemplazar `X.Y.Z` y e
 
 ## winget (repositorio `microsoft/winget-pkgs`)
 
-Ruta: `manifests/n/VexaDeck/VexaDeck/X.Y.Z/`
+Ruta: `manifests/n/VexaDeck/X.Y.Z/`
 
 ### `VexaDeck.VexaDeck.yaml`
 

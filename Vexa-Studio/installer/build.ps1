@@ -1,13 +1,17 @@
 $ErrorActionPreference = "Stop"
 
-$repoRoot = (Get-Item $PSScriptRoot).Parent.FullName
+$studioRoot = (Get-Item $PSScriptRoot).Parent.FullName
+$repoRoot = (Get-Item $studioRoot).Parent.FullName
 Set-Location $repoRoot
 
 $distDir = Join-Path $repoRoot "dist"
 New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 
+$csprojPath = Join-Path $studioRoot "src\VexaDeck.Server\VexaDeck.Server.csproj"
+$legacyPwa = Join-Path $repoRoot "VexaDeck\legacy-pwa"
+
 # La versión sale del csproj para que el zip, el instalador y el panel no se desincronicen.
-$versionMatch = Select-String -Path (Join-Path $repoRoot "server\src\VexaDeck.Server\VexaDeck.Server.csproj") -Pattern '<Version>([^<]+)</Version>'
+$versionMatch = Select-String -Path $csprojPath -Pattern '<Version>([^<]+)</Version>'
 if (-not $versionMatch) { throw "No se pudo leer <Version> del csproj." }
 $appVersion = $versionMatch.Matches[0].Groups[1].Value
 
@@ -20,27 +24,27 @@ Get-ChildItem -Path $distDir -File | Where-Object {
 } | Remove-Item -Force
 
 Write-Host "=============================================" -ForegroundColor Cyan
-Write-Host " VexaDeck Build & Package Script" -ForegroundColor Cyan
+Write-Host " Vexa Build & Package Script" -ForegroundColor Cyan
 Write-Host "=============================================" -ForegroundColor Cyan
 
-# 1. Build Web PWA Frontend
+# 1. Build Web PWA Frontend (congelada en VexaDeck/legacy-pwa)
 Write-Host "`n1. Building Web PWA Client (Vite)..." -ForegroundColor Yellow
 # Vite usa emptyOutDir=false para no borrar admin.html; limpiamos los bundles
 # viejos a mano para no empaquetar dos versiones de la PWA.
-$assetsDir = Join-Path $repoRoot "server\src\VexaDeck.Server\wwwroot\assets"
+$assetsDir = Join-Path $studioRoot "src\VexaDeck.Server\wwwroot\assets"
 if (Test-Path $assetsDir) { Remove-Item -Recurse -Force $assetsDir }
-npm --prefix web run build
+npm --prefix $legacyPwa run build
 if ($LASTEXITCODE -ne 0) { throw "Web build failed." }
 
 # El APK embebe web/dist-native dentro del WebView; se rebuild acá para que el
 # instalador y la app Android no queden con bundles de versiones distintas.
-npm --prefix web run build:native
+npm --prefix $legacyPwa run build:native
 if ($LASTEXITCODE -ne 0) { throw "Native web build failed." }
 
-# VexaDeck Studio (React + Vite) se sirve desde wwwroot\studio. Se compila
+# Vexa Studio (React + Vite) se sirve desde wwwroot\studio. Se compila
 # antes del publish para que el instalador y el portable lo incluyan.
-Write-Host "`n1b. Building VexaDeck Studio..." -ForegroundColor Yellow
-Push-Location (Join-Path $repoRoot "studio-web")
+Write-Host "`n1b. Building Vexa Studio..." -ForegroundColor Yellow
+Push-Location (Join-Path $studioRoot "studio-web")
 try {
     if (-not (Test-Path "node_modules")) { npm ci; if ($LASTEXITCODE -ne 0) { throw "Studio npm ci failed." } }
     npm run build
@@ -49,10 +53,16 @@ try {
 
 # 2. Publish .NET Desktop Server
 Write-Host "`n2. Publishing .NET Server (Release win-x64, self-contained)..." -ForegroundColor Yellow
-dotnet publish server/src/VexaDeck.Server/VexaDeck.Server.csproj -c Release -r win-x64 --self-contained true
+dotnet publish $csprojPath -c Release -r win-x64 --self-contained true
 if ($LASTEXITCODE -ne 0) { throw "Dotnet publish failed." }
 
-$publishDir = Join-Path $repoRoot "server\src\VexaDeck.Server\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish"
+$publishDir = Join-Path $studioRoot "src\VexaDeck.Server\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish"
+
+# El ejecutable visible pasó a llamarse VexaStudio.exe: borrar restos de builds
+# viejos (VexaDeck.*) para que el portable y el instalador no lleven los dos.
+Get-ChildItem -Path $publishDir -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match '^VexaDeck\.(exe|dll|pdb|deps\.json|runtimeconfig(\..+)?\.json)$' } |
+    Remove-Item -Force
 
 # 3. Create Portable Zip
 Write-Host "`n3. Creating Portable Package..." -ForegroundColor Yellow
@@ -95,7 +105,7 @@ foreach ($candidate in $isccCandidates) {
 
 if ($isccPath) {
     Write-Host "  -> Found Inno Setup Compiler at: $isccPath"
-    $issFile = Join-Path $repoRoot "installer\VexaDeck.iss"
+    $issFile = Join-Path $studioRoot "installer\Vexa.iss"
     & $isccPath "/DMyAppVersion=$appVersion" $issFile
     if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
     Copy-Item -Path (Join-Path $distDir "VexaDeck-Setup-$appVersion.exe") -Destination (Join-Path $distDir "VexaDeck-Setup.exe") -Force
@@ -106,13 +116,13 @@ if ($isccPath) {
 
 # 4b. APK nativo (si ya se compiló con Gradle)
 Write-Host "`n4b. Copying Android APK..." -ForegroundColor Yellow
-$apkSource = Join-Path $repoRoot "android\app\build\outputs\apk\release\app-release.apk"
+$apkSource = Join-Path $repoRoot "VexaDeck\app\build\outputs\apk\release\app-release.apk"
 if (Test-Path $apkSource) {
     Copy-Item $apkSource (Join-Path $distDir "VexaDeck-Android-$appVersion.apk") -Force
     Copy-Item $apkSource (Join-Path $distDir "VexaDeck-Android.apk") -Force
     Write-Host "  -> APK added to dist." -ForegroundColor Green
 } else {
-    Write-Warning "No release APK found. Run ./gradlew assembleRelease in android/ and repeat."
+    Write-Warning "No release APK found. Run ./gradlew assembleRelease in VexaDeck/ and repeat."
 }
 
 # 5. Checksums for the release assets

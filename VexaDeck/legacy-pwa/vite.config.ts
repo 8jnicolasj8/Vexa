@@ -35,7 +35,7 @@ export default defineConfig({
     })
   ],
   build: {
-    outDir: resolve(__dirname, '../server/src/VexaDeck.Server/wwwroot'),
+    outDir: resolve(__dirname, '../../Vexa-Studio/src/VexaDeck.Server/wwwroot'),
     emptyOutDir: false,
     rollupOptions: {
       input: {

@@ -82,7 +82,7 @@ function Invoke-Simulate([string]$process) {
 }
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-Say "VexaDeck · autotest de contexto · $stamp"
+Say "Vexa · autotest de contexto · $stamp"
 Say "Core: $Core"
 
 $results = [ordered]@{}
@@ -93,7 +93,7 @@ try {
     $health = Invoke-RestMethod -Uri "$Core/api/health" -TimeoutSec 5
     Say "Core OK · versión $($health.version) · epoch $((Get-Live).epoch)"
 } catch {
-    Say "FAIL · el Core no responde en $Core. Abrí VexaDeck primero."
+    Say "FAIL · el Core no responde en $Core. Abrí Vexa Studio primero."
     exit 1
 }
 
@@ -266,7 +266,7 @@ foreach ($device in @($live.devices)) {
 }
 Say "traza: $($live.tracePath)"
 
-$logDir = Join-Path $PSScriptRoot '..\logs'
+$logDir = Join-Path $PSScriptRoot '..\..\logs'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $logPath = Join-Path $logDir "selftest-$stamp.txt"
 $log | Set-Content -Path $logPath -Encoding UTF8

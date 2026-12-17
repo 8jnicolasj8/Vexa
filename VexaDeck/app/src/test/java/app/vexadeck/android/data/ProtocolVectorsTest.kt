@@ -17,9 +17,8 @@ class ProtocolVectorsTest {
 
     private fun vector(name: String): JsonObject {
         val candidates = listOf(
-            File("../../protocol/vectors/$name"),
-            File("../protocol/vectors/$name"),
-            File("protocol/vectors/$name"),
+            File("../shared/protocol/vectors/$name"),
+            File("../../shared/protocol/vectors/$name"),
         )
         val file = candidates.firstOrNull { it.exists() }
         assertNotNull("no encontré $name en ${candidates.joinToString()}", file)

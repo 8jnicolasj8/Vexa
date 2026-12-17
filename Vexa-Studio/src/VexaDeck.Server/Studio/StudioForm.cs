@@ -10,7 +10,7 @@ using VexaDeck.Server.Window;
 namespace VexaDeck.Server.Studio;
 
 /// <summary>
-/// Studio is a separate process (`VexaDeck.exe --studio`). It only talks to the
+/// Studio is a separate process (`VexaStudio.exe --studio`). It only talks to the
 /// Core over loopback; closing the window terminates this process and leaves the
 /// Core and its tray icon running.
 /// </summary>
@@ -28,7 +28,7 @@ internal sealed class StudioForm : Form
     {
         _dataDir = dataDir;
         _devTools = devTools;
-        Text = "VexaDeck Studio";
+        Text = "Vexa Studio";
         StartPosition = FormStartPosition.CenterScreen;
         Size = new Size(1180, 760);
         MinimumSize = new Size(1000, 660);
@@ -88,7 +88,7 @@ internal sealed class StudioForm : Form
         {
             var message = $"No se pudo iniciar la vista integrada de Studio.\n\n{ex.Message}\n\n" +
                           "Se abrirá en el navegador predeterminado.";
-            MessageBox.Show(this, message, "VexaDeck Studio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, message, "Vexa Studio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             OpenExternal(StudioUrl);
             Close();
         }
@@ -138,7 +138,7 @@ internal sealed class StudioForm : Form
 internal static class StudioLauncher
 {
     private const string HealthUrl = "http://127.0.0.1:47802/api/health";
-    private const string StudioTitle = "VexaDeck Studio";
+    private const string StudioTitle = "Vexa Studio";
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr FindWindowW(string? className, string windowName);

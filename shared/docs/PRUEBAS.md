@@ -48,5 +48,5 @@ Marcar cada una al validar un release.
 - [ ] Un iPhone sigue emparejando y funcionando con protocolo v1.
 - [ ] El panel sigue accesible **solo** en `127.0.0.1:47802`.
 - [ ] `/api/ident` responde en LAN pero no expone perfiles, dispositivos ni tokens.
-- [ ] `VexaDeck.Server.exe --verify-v2 docs/protocol-v2-vectors.json` devuelve 0.
-- [ ] `npm test` en `mobile/` pasa con el mismo archivo de vectores.
+- [ ] `VexaDeck.Server.exe --verify-v2 shared/docs/protocol-v2-vectors.json` devuelve 0.
+- [ ] `npm test` en `VexaDeck/mobile/` pasa con el mismo archivo de vectores.

@@ -16,7 +16,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: '../server/src/VexaDeck.Server/wwwroot/studio',
+    outDir: '../src/VexaDeck.Server/wwwroot/studio',
     emptyOutDir: true,
     target: 'es2020',
     sourcemap: false,

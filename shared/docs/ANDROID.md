@@ -4,7 +4,7 @@ La app es **nativa**: Kotlin + Jetpack Compose, sin WebView, sin Google Play
 Services y sin Firebase. Habla el protocolo v3 sobre el canal firmado v2 por
 `wss://<pc>:47800/ws2` (LAN) o por el reverse de ADB cuando usás el cable.
 
-- `applicationId`: `app.vexadeck.android` (`android/app/build.gradle`).
+- `applicationId`: `app.vexadeck.android` (`VexaDeck/app/build.gradle`).
 - `minSdk 26` (Android 8.0), `targetSdk 35`, `compileSdk 35`.
 - Solo horizontal (`sensorLandscape`), inmersiva y con pantalla siempre
   encendida mientras la app está en primer plano.
@@ -12,7 +12,7 @@ Services y sin Firebase. Habla el protocolo v3 sobre el canal firmado v2 por
 ## Estructura
 
 ```
-android/
+VexaDeck/
 ├─ app/src/main/java/app/vexadeck/android/
 │  ├─ MainActivity.kt          actividad única, barras ocultas
 │  ├─ data/Models.kt           contrato del AppConfig v3
@@ -27,7 +27,7 @@ android/
 ## Compilación
 
 Requisitos: JDK 17 y Android SDK con la plataforma 35 y build-tools 35.
-`android/local.properties` ya apunta al SDK local en Windows.
+`VexaDeck/local.properties` ya apunta al SDK local en Windows.
 
 ```bash
 cd android
@@ -36,7 +36,7 @@ cd android
 ./gradlew testDebugUnitTest # vectores del protocolo
 ```
 
-Salida: `android/app/build/outputs/apk/release/app-release.apk`.
+Salida: `VexaDeck/app/build/outputs/apk/release/app-release.apk`.
 
 Para firmar con la keystore de release, pasá las propiedades inyectadas (las
 mismas que usa el CI):
@@ -55,8 +55,8 @@ actualizaciones sobre el mismo `applicationId`.
 ## Tests
 
 `./gradlew testDebugUnitTest` corre `V2CryptoTest` contra
-`docs/protocol-v2-vectors.json` (copiado a `app/src/test/resources`). Es el
-mismo archivo que verifica el servidor con `VexaDeck.exe --verify-v2`, así que
+`shared/docs/protocol-v2-vectors.json` (copiado a `app/src/test/resources`). Es el
+mismo archivo que verifica el servidor con `VexaStudio.exe --verify-v2`, así que
 un cambio de protocolo rompe los dos lados.
 
 ## Permisos

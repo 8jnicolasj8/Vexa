@@ -54,7 +54,7 @@ Stream Deck es una marca registrada de Elgato. VexaDeck no está afiliado ni res
 
 ## Social preview
 
-Subir una imagen 1280×640 en **Settings → General → Social preview**. Se puede exportar `website/public/og.png` (1200×630) o generar una variante 1280×640 con el logo.
+Subir una imagen 1280×640 en **Settings → General → Social preview**. Se puede exportar `Vexa-Landing/public/og.png` (1200×630) o generar una variante 1280×640 con el logo.
 
 ## Discussions e issues
 

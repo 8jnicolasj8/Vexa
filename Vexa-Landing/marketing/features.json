@@ -11,8 +11,8 @@
       "title": "Contexto automático atómico",
       "tagline": "Modo y botonera cambian juntos, en una sola transición.",
       "claim": "Al cambiar la app activa en Windows, el celular aplica botonera y modo en un único mensaje firmado, con seq por dispositivo y descarte de frames viejos.",
-      "evidence": "server/tests/VexaDeck.Tests/ContextTests.cs (6 tests de integración) + android/app/src/test/.../ContextReducerTest.kt (8 tests) + protocol/vectors/context.changed.json",
-      "limit": "Falta la prueba manual con teléfono (tools/context-selftest.ps1 y los 5 pasos de docs/DIAGNOSTICO-CONTEXTO-R2.md)."
+      "evidence": "Vexa-Studio/tests/VexaDeck.Tests/ContextTests.cs (6 tests de integración) + VexaDeck/app/src/test/.../ContextReducerTest.kt (8 tests) + shared/protocol/vectors/context.changed.json",
+      "limit": "Falta la prueba manual con teléfono (Vexa-Studio/tools/context-selftest.ps1 y los 5 pasos de shared/docs/DIAGNOSTICO-CONTEXTO-R2.md)."
     },
     {
       "id": "context.appmap",
@@ -111,7 +111,7 @@
       "title": "Tres modos listos",
       "tagline": "Normal, Gaming y Creación, cada uno con su estilo.",
       "claim": "La config nueva trae tres modos semilla con pantalla principal, botonera, barra de telemetría, acento y modo OLED propios.",
-      "evidence": "server/src/VexaDeck.Server/Services/ModeTemplates.cs (3 modos) + build del 2026-12-07",
+      "evidence": "Vexa-Studio/src/VexaDeck.Server/Services/ModeTemplates.cs (3 modos) + build del 2026-12-07",
       "limit": "Solo se generan si la config no tiene modos; nunca pisan los del usuario."
     },
     {
@@ -141,7 +141,7 @@
       "title": "Ocho secciones de Studio",
       "tagline": "Todo el control de VexaDeck en una sola ventana.",
       "claim": "Studio cubre Inicio, Dispositivos, Modos, Pantalla, Botoneras, Apps, Telemetría y Sistema en una ventana WebView2 dedicada.",
-      "evidence": "studio-web/src/App.tsx (8 secciones) + npm run build OK el 2026-12-07",
+      "evidence": "Vexa-Studio/studio-web/src/App.tsx (8 secciones) + npm run build OK el 2026-12-07",
       "limit": "Sin prueba visual sección por sección en esta ronda."
     },
     {
@@ -151,7 +151,7 @@
       "title": "Ocho megas en reposo",
       "tagline": "Cerrá Studio y la PC recupera toda la memoria.",
       "claim": "Con la ventana cerrada no queda ningún proceso msedgewebview2 y el Core idle mide 8,8 MB; con un celular conectado, 16,4 MB.",
-      "evidence": "docs/RENDIMIENTO.md (escenarios B y C, tools/measure-ram.ps1, 3 muestras)",
+      "evidence": "shared/docs/RENDIMIENTO.md (escenarios B y C, Vexa-Studio/tools/measure-ram.ps1, 3 muestras)",
       "limit": "Medido en un solo equipo; con la ventana abierta el total ronda 122 MB por WebView2."
     },
     {
@@ -161,7 +161,7 @@
       "title": "Canal firmado con contador",
       "tagline": "Cada mensaje va firmado y numerado, sin excepción.",
       "claim": "HKDF + HMAC con contador monótono por conexión; los frames de control nunca se descartan y la telemetría atrasada sí.",
-      "evidence": "protocol/vectors/*.json + V2CryptoTest.kt (3 tests) + ProtocolVectorsTest.kt + ContextPipelineTests (orden de contador)",
+      "evidence": "shared/protocol/vectors/*.json + V2CryptoTest.kt (3 tests) + ProtocolVectorsTest.kt + ContextPipelineTests (orden de contador)",
       "limit": "La prueba de emparejamiento completo con dos dispositivos sigue pendiente."
     },
     {
@@ -181,7 +181,7 @@
       "title": "App nativa horizontal",
       "tagline": "Kotlin y Compose, horizontal e inmersiva, sin WebView.",
       "claim": "La app Android es nativa (sin WebView ni Google Play Services), fija en horizontal e inmersiva.",
-      "evidence": "android/app/src/main/AndroidManifest.xml (sensorLandscape) + assembleRelease OK el 2026-12-07",
+      "evidence": "VexaDeck/app/src/main/AndroidManifest.xml (sensorLandscape) + assembleRelease OK el 2026-12-07",
       "limit": "El APK no se instaló en un dispositivo en esta ronda."
     },
     {

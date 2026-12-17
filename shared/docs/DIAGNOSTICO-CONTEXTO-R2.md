@@ -2,7 +2,7 @@
 
 > Continúa `DIAGNOSTICO-CONTEXTO.md` (ronda 1). La ronda 1 demostró que **E2 (resolver) decide bien**. Esta ronda instrumenta y corrige **E1 (detección)**, **E3 (transporte)** y **E4 (cliente)**.
 >
-> **Estado de validación:** las pruebas automatizadas y la prueba de detección real en Windows se ejecutaron en esta máquina el 2026-12-07. **El autotest completo con el celular conectado NO se ejecutó** (no hay teléfono en este entorno): E3/E4 en el dispositivo siguen **sin validar** hasta que el usuario corra `tools/context-selftest.ps1`. Ver "Qué falta validar".
+> **Estado de validación:** las pruebas automatizadas y la prueba de detección real en Windows se ejecutaron en esta máquina el 2026-12-07. **El autotest completo con el celular conectado NO se ejecutó** (no hay teléfono en este entorno): E3/E4 en el dispositivo siguen **sin validar** hasta que el usuario corra `Vexa-Studio/tools/context-selftest.ps1`. Ver "Qué falta validar".
 
 ---
 
@@ -17,7 +17,7 @@
 | Simulador | `POST /api/admin/context/simulate` | Inyecta un proceso como si E1 lo hubiera visto. Separa detección de entrega. |
 | Panel “Contexto en vivo” | Studio → Sistema | Timeline E1→E4, hook/sondeo, epoch, versión y `caps`, cola y descartes, botón **Simular app**. |
 | Diagnóstico en el celular | Ajustes → Diagnóstico (5 toques en el chip de la PC) | Versión del APK y del Core, `caps`, `epoch`, `lastSeq`, último `context.changed`, último `ack`, anillo de 20 mensajes y el contexto que se está dibujando. |
-| Autotest | `tools/context-selftest.ps1` | PASS/FAIL por etapa y `logs/selftest-<fecha>.txt`. |
+| Autotest | `Vexa-Studio/tools/context-selftest.ps1` | PASS/FAIL por etapa y `logs/selftest-<fecha>.txt`. |
 
 Traza: `--trace-context` (o el interruptor de Studio) escribe `logs/context.trace.log`.
 
@@ -37,7 +37,7 @@ Traza: `--trace-context` (o el interruptor de Studio) escribe `logs/context.trac
 | **J8** envío al dispositivo o socket equivocado | **Instrumentado; abierto** | Cada línea lleva `device=` y `conn=`; al autenticar se aborta la conexión anterior y se reemplaza la sesión. Falta verlo con el celular. |
 | **J9** APK o Core viejos | **Sospecha principal del fallo reportado; abierto** | Un APK sin `caps:["context"]` recibe `board.changed`/`mode.changed` legacy. El panel ahora muestra la versión del APK, sus `caps` y un aviso rojo *“Hay N celular(es) con una versión vieja”*. El `hello2` manda `clientVersion` y `build`. |
 | **J10** `seq` reiniciado y cliente descartando todo | **Sí, defecto real** | No existía `epoch`. Ahora el `welcome` trae `epoch`, el cliente lo adopta y reinicia `lastSeq`; un `context.changed` con otro `epoch` se acepta aunque el `seq` sea menor. Tests: C# (`RestartChangesTheEpochAndResetsTheSequence`) y Kotlin (`newEpochAcceptsALowerSequence`). |
-| **J11** el deserializador ignora `context.changed` | **Contrato fijado; abierto en el dispositivo** | `protocol/vectors/context.changed.json`, `welcome.json` y `context.ack.json`; C# los serializa/compara y Kotlin los parsea con `ProtocolJson`. El celular registra en su anillo “tipo desconocido” o “error de parseo”. |
+| **J11** el deserializador ignora `context.changed` | **Contrato fijado; abierto en el dispositivo** | `shared/protocol/vectors/context.changed.json`, `welcome.json` y `context.ack.json`; C# los serializa/compara y Kotlin los parsea con `ProtocolJson`. El celular registra en su anillo “tipo desconocido” o “error de parseo”. |
 | **J12** el estado se actualiza pero la UI no lo lee | **Abierto** | El diagnóstico muestra el `ContextState` real (`Dibujando: board · mode`) junto al último `context.changed` recibido; si la UI no lo refleja, el panel lo delata. |
 | **J13** `mode.set` sin respuesta | **Instrumentado** | Se traza `E2 mode.set device=… mode=…` y la respuesta `E2 resolved`/`E3 sent` con su `corr`. |
 | **J14** configuración desactualizada en el celular | **Sí, corregido** | El reducer descarta `id desconocido`, manda `context.ack applied=false` con motivo y pide `resync`; los tests cubren botonera y modo inexistentes. |
@@ -65,7 +65,7 @@ No se declara el fallo “arreglado”: la aceptación depende del autotest con 
 - `ContextProtocol` (nuevo): contrato compartido de payload y ack.
 - Android: `ContextReducer` con `epoch`, `id desconocido`, `error de parseo` y motivos de descarte; `VexaClient` manda `clientVersion`/`build`/`caps`, reinicia `lastSeq` en cada `welcome`, manda `context.ack` y pide `resync`; anillo de diagnóstico y panel en Ajustes (5 toques en el chip).
 - Studio: tipos, API y tarjeta “Contexto en vivo”.
-- `tools/context-selftest.ps1`.
+- `Vexa-Studio/tools/context-selftest.ps1`.
 
 ---
 

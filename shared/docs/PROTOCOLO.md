@@ -255,17 +255,17 @@ esto, reiniciar el Core dejaba al celular descartando todo como "viejo" (J10).
 
 ### Vectores del contexto
 
-`protocol/vectors/context.changed.json`, `welcome.json` y `context.ack.json`
+`shared/protocol/vectors/context.changed.json`, `welcome.json` y `context.ack.json`
 son el contrato compartido: los tests de C# serializan y comparan, y los de
 Kotlin parsean el mismo archivo con el deserializador real de la app (J11).
 
 ### Vectores
 
-`docs/protocol-v2-vectors.json` fija secretos, nonces y los valores esperados
+`shared/docs/protocol-v2-vectors.json` fija secretos, nonces y los valores esperados
 de `pairProof`, `deviceKey`, `authProof`, `sessionKey` y dos MACs. Lo verifican
 los dos lados:
 
-- C#: `VexaDeck.Server.exe --verify-v2 docs/protocol-v2-vectors.json` (exit 0).
-- Android: `npm test` en `mobile/` (Jest).
+- C#: `VexaDeck.Server.exe --verify-v2 shared/docs/protocol-v2-vectors.json` (exit 0).
+- Android: `npm test` en `VexaDeck/mobile/` (Jest).
 
-Para regenerar los vectores: `node tools/generate-v2-vectors.mjs`.
+Para regenerar los vectores: `node Vexa-Studio/tools/generate-v2-vectors.mjs`.

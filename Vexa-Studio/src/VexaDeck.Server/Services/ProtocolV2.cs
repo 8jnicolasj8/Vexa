@@ -6,7 +6,7 @@ namespace VexaDeck.Server.Services;
 
 /// <summary>
 /// Protocol v2 primitives: HMAC-SHA256 proofs, HKDF key derivation and
-/// base64url encoding without padding. See docs/PROTOCOLO.md.
+/// base64url encoding without padding. See shared/docs/PROTOCOLO.md.
 /// </summary>
 internal static class V2
 {

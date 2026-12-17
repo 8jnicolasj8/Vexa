@@ -1,27 +1,27 @@
 # Estado actual del repositorio
 
-Foto del 2026-12-05, al cerrar la migración del `docs/PLAN-V1.md` (blueprint v1.0).
+Foto del 2026-12-05, al cerrar la migración del `shared/docs/PLAN-V1.md` (blueprint v1.0).
 La versión publicable es **2.0.0**.
 
 ## Qué existe y funciona
 
 | Pieza | Estado | Dónde |
 |---|---|---|
-| Core | .NET 10 LTS, Kestrel + WebSockets, bandeja nativa (CsWin32), sensores, audio, SMTC, alertas | `server/src/VexaDeck.Server` |
-| Studio | Proceso `--studio` con ventana WebView2; UI React + Vite servida en `/studio/` | `studio-web/`, `server/.../Studio` |
-| Protocolo | v3 sobre el canal firmado v2 (HKDF + HMAC + contador); vectores compartidos | `protocol/`, `docs/PROTOCOLO.md` |
+| Core | .NET 10 LTS, Kestrel + WebSockets, bandeja nativa (CsWin32), sensores, audio, SMTC, alertas | `Vexa-Studio/src/VexaDeck.Server` |
+| Studio | Proceso `--studio` con ventana WebView2; UI React + Vite servida en `/studio/` | `Vexa-Studio/studio-web/`, `server/.../Studio` |
+| Protocolo | v3 sobre el canal firmado v2 (HKDF + HMAC + contador); vectores compartidos | `shared/protocol/`, `shared/docs/PROTOCOLO.md` |
 | Config | v3 con Modos, widgets y botoneras; migración v2→v3 con backup | `ConfigService`, `ConfigMigrator` |
-| App Android | Nativa (Kotlin + Compose): Principal con widgets, Botonera, Modos, utilidades y alertas | `android/` |
-| PWA | Congelada: sólo arreglos de seguridad, usa el endpoint v1 | `web/` |
-| Instalador | Inno Setup 6 + `.zip` portable; publica `VexaDeck.exe` sobre `net10.0` | `installer/` |
-| Landing | Astro 5 con «Obsidiana + Brasa», español e inglés | `website/` |
-| Documentación | Arquitectura, protocolo, pruebas, rendimiento, decisiones, Android, API de Studio | `docs/` |
+| App Android | Nativa (Kotlin + Compose): Principal con widgets, Botonera, Modos, utilidades y alertas | `VexaDeck/` |
+| PWA | Congelada: sólo arreglos de seguridad, usa el endpoint v1 | `VexaDeck/legacy-pwa/` |
+| Instalador | Inno Setup 6 + `.zip` portable; publica `VexaStudio.exe` sobre `net10.0` | `Vexa-Studio/installer/` |
+| Landing | Astro 5 con «Obsidiana + Brasa», español e inglés | `Vexa-Landing/` |
+| Documentación | Arquitectura, protocolo, pruebas, rendimiento, decisiones, Android, API de Studio | `shared/docs/` |
 
 ## Qué cumple el blueprint
 
-- Nombre único **VexaDeck** y arranque `VexaDeck.exe` con `--background` / `--studio`.
+- Nombre único **VexaDeck** y arranque `VexaStudio.exe` con `--background` / `--studio`.
 - Core sin WinForms/WebView2; Studio en proceso aparte que termina al cerrar la ventana.
-- .NET 10 LTS, ajustes de GC/consola y medición en `docs/RENDIMIENTO.md`.
+- .NET 10 LTS, ajustes de GC/consola y medición en `shared/docs/RENDIMIENTO.md`.
 - App Android nativa, solo horizontal, inmersiva, con pager de dos páginas y Atrás coherente.
 - Modos con plantillas semilla y migración de perfiles antiguos.
 - Botonera con auto-switch por app, faders verticales, carpetas y barra de telemetría.
@@ -37,15 +37,15 @@ La versión publicable es **2.0.0**.
   el cambio multi-PC y el reverse de ADB quedan para la próxima iteración (el Core y el
   emparejamiento ya los soportan).
 - **Pruebas en hardware real**: instalar el APK y el Setup en una máquina/dispositivo y
-  correr la lista de `docs/PRUEBAS.md`. En este entorno sólo se verificó la compilación y
+  correr la lista de `shared/docs/PRUEBAS.md`. En este entorno sólo se verificó la compilación y
   los vectores del protocolo.
 - **Tests de capturas** Android/Studio (Paparazzi/Roborazzi) y Baseline Profiles.
 - **Mediciones de Android** (fotogramas, memoria) y de latencia toque→acción.
-- `mobile/` (shell Expo) queda en el repositorio como referencia histórica; ya no es el
+- `VexaDeck/mobile/` (shell Expo) queda en el repositorio como referencia histórica; ya no es el
   camino de compilación del APK.
 
 ## Identidad visual
 
-«Obsidiana + Brasa» vive en `design/tokens.json` y se genera a
-`studio-web/src/styles/tokens.css` y `android/.../ui/theme/Tokens.kt` con
-`design/generate-tokens.mjs`.
+«Obsidiana + Brasa» vive en `shared/design/tokens.json` y se genera a
+`Vexa-Studio/studio-web/src/styles/tokens.css` y `VexaDeck/.../ui/theme/Tokens.kt` con
+`shared/design/generate-tokens.mjs`.

@@ -31,11 +31,11 @@ jobs:
 
       - name: Install Web Dependencies & Build PWA
         run: |
-          npm --prefix web ci
-          npm --prefix web run build
+          npm --prefix VexaDeck/legacy-pwa ci
+          npm --prefix VexaDeck/legacy-pwa run build
 
       - name: Build .NET Server Solution
-        run: dotnet build server/src/VexaDeck.Server/VexaDeck.Server.csproj -c Release
+        run: dotnet build Vexa-Studio/src/VexaDeck.Server/VexaDeck.Server.csproj -c Release
 
       - name: Run Build & Packaging Script
         shell: powershell
@@ -45,7 +45,7 @@ jobs:
             choco install innosetup --no-progress -y
             echo "C:\Program Files (x86)\Inno Setup 6" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           }
-          powershell -ExecutionPolicy Bypass -File installer/build.ps1
+          powershell -ExecutionPolicy Bypass -File Vexa-Studio/installer/build.ps1
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4

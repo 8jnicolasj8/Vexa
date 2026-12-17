@@ -4,8 +4,8 @@ using System.Text.Json;
 namespace VexaDeck.Server.Services;
 
 /// <summary>
-/// Verifies the v2 implementation against docs/protocol-v2-vectors.json.
-/// Run with <c>VexaDeck.Server.exe --verify-v2 docs/protocol-v2-vectors.json</c>;
+/// Verifies the v2 implementation against shared/docs/protocol-v2-vectors.json.
+/// Run with <c>VexaDeck.Server.exe --verify-v2 shared/docs/protocol-v2-vectors.json</c>;
 /// the exit code is 0 when every value matches the Android client.
 /// </summary>
 internal static class ProtocolSelfTest

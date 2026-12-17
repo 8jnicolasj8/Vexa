@@ -1,6 +1,6 @@
 # Publicar la landing en Netlify
 
-Sitio estático en `website/` (Astro). La configuración vive en el `netlify.toml` de la raíz del repo (`base = "website"`, `publish = "dist"`).
+Sitio estático en `Vexa-Landing/` (Astro). La configuración vive en el `netlify.toml` de la raíz del repo (`base = "website"`, `publish = "dist"`).
 
 ## Opción A · Conectar el repositorio (recomendado)
 
@@ -9,7 +9,7 @@ Sitio estático en `website/` (Astro). La configuración vive en el `netlify.tom
 3. Netlify lee `netlify.toml` solo: build `npm run build`, base `website`, publish `dist`, Node 22.
 4. Antes de darle Deploy, elegí el nombre del sitio. Si no es `vexadeck-app`, actualizá:
    - `brand.json` → `siteUrl`
-   - `website/public/robots.txt` → línea `Sitemap:`
+   - `Vexa-Landing/public/robots.txt` → línea `Sitemap:`
    - Opcional: variable de entorno `SITE_URL` con el dominio final.
 5. Deploy. El primer build tarda ~1 minuto.
 
@@ -50,7 +50,7 @@ VexaDeck-Android.apk
 SHA256SUMS.txt
 ```
 
-(`installer/build.ps1` genera las copias estables y su `SHA256SUMS.txt`; el workflow de Android agrega el APK y fusiona ambos listados antes de adjuntarlos al release.)
+(`Vexa-Studio/installer/build.ps1` genera las copias estables y su `SHA256SUMS.txt`; el workflow de Android agrega el APK y fusiona ambos listados antes de adjuntarlos al release.)
 
 ## Verificación local
 

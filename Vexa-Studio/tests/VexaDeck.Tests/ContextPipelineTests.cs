@@ -62,12 +62,12 @@ public sealed class ContextWireVectorTests
     private static string Vector(string name)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "protocol", "vectors")))
+        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "shared", "protocol", "vectors")))
         {
             directory = directory.Parent;
         }
         Assert.NotNull(directory);
-        return Path.Combine(directory!.FullName, "protocol", "vectors", name);
+        return Path.Combine(directory!.FullName, "shared", "protocol", "vectors", name);
     }
 }
 

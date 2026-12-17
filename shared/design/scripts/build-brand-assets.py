@@ -1,4 +1,4 @@
-"""Genera los derivados de marca a partir de design/brand.
+"""Genera los derivados de marca a partir de shared/design/brand.
 
 - Studio: logo (marca 3x3, sin la tarjeta del favicon) y wordmark con fondo
   transparente.
@@ -10,10 +10,11 @@ import os
 
 from PIL import Image, ImageChops
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BRAND = os.path.join(ROOT, "design", "brand")
-STUDIO = os.path.join(ROOT, "studio-web", "public", "brand")
-ANDROID = os.path.join(ROOT, "android", "app", "src", "main", "res", "drawable-nodpi")
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+BRAND = os.path.join(ROOT, "shared", "design", "brand")
+STUDIO = os.path.join(ROOT, "Vexa-Studio", "studio-web", "public", "brand")
+ANDROID = os.path.join(ROOT, "VexaDeck", "app", "src", "main", "res", "drawable-nodpi")
 
 
 def _brightness_threshold(channel: Image.Image, low: int, high: int = 256) -> Image.Image:

@@ -38,18 +38,18 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Make Gradle executable
-        run: chmod +x android/gradlew
+        run: chmod +x VexaDeck/gradlew
 
       - name: Protocol vectors
-        working-directory: android
+        working-directory: VexaDeck
         run: ./gradlew --no-daemon testDebugUnitTest
 
       - name: Restore keystore
         if: ${{ env.KEYSTORE_BASE64 != '' }}
-        run: printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/vexadeck-release.keystore
+        run: printf '%s' "$KEYSTORE_BASE64" | base64 -d > VexaDeck/app/vexadeck-release.keystore
 
       - name: Build APK
-        working-directory: android
+        working-directory: VexaDeck
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             ./gradlew --no-daemon assembleRelease \
@@ -66,10 +66,10 @@ jobs:
 
       - name: Name the APK
         run: |
-          VERSION="$(sed -n "s/.*versionName '\(.*\)'/\1/p" android/app/build.gradle | head -1)"
+          VERSION="$(sed -n "s/.*versionName '\(.*\)'/\1/p" VexaDeck/app/build.gradle | head -1)"
           if [[ "$GITHUB_REF_NAME" == v* ]]; then VERSION="${GITHUB_REF_NAME#v}"; fi
           mkdir -p artifacts
-          cp "android/$APK_PATH" "artifacts/VexaDeck-Android-${VERSION}.apk"
+          cp "VexaDeck/$APK_PATH" "artifacts/VexaDeck-Android-${VERSION}.apk"
           cp "artifacts/VexaDeck-Android-${VERSION}.apk" artifacts/VexaDeck-Android.apk
           cd artifacts && sha256sum *.apk > SHA256SUMS-android.txt
 

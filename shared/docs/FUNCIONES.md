@@ -3,7 +3,7 @@
 > Foto del **2026-12-07**, sobre el commit `5766153` (Ronda 2 de contexto).
 > Se armó recorriendo el código y las pantallas, **no** los blueprints.
 > Los números salen de contar el código o la config; las cifras de rendimiento, solo de
-> `docs/RENDIMIENTO.md`.
+> `shared/docs/RENDIMIENTO.md`.
 
 ## Cómo leer la tabla
 
@@ -14,17 +14,17 @@
 | ❌ **No implementada** | No hay código que la haga. |
 
 **Regla de marketing:** solo los ítems ✅ pueden aparecer en landing, video o publicaciones.
-Un ⚠ no se publica todavía; pasa a ✅ cuando se corre `docs/PRUEBAS.md` en hardware y se
-anota la fecha. Esto es deliberado: `docs/ESTADO-ACTUAL.md` confirma que hasta hoy solo se
+Un ⚠ no se publica todavía; pasa a ✅ cuando se corre `shared/docs/PRUEBAS.md` en hardware y se
+anota la fecha. Esto es deliberado: `shared/docs/ESTADO-ACTUAL.md` confirma que hasta hoy solo se
 verificaron compilación, protocolo y algunos tests.
 
 Evidencia abreviada:
 
-- `Ctx` → `server/tests/VexaDeck.Tests/ContextTests.cs` (19 métodos) y `ContextPipelineTests.cs` (7), 32 casos con las teorías.
+- `Ctx` → `Vexa-Studio/tests/VexaDeck.Tests/ContextTests.cs` (19 métodos) y `ContextPipelineTests.cs` (7), 32 casos con las teorías.
 - `Mig` → `ConfigMigrationTests.cs`.
-- `V2` → `protocol/vectors/*.json` + `V2CryptoTest.kt` + `ProtocolVectorsTest.kt`.
-- `Red` → `android/app/src/test/.../ContextReducerTest.kt`.
-- `RAM` → `docs/RENDIMIENTO.md` (medición con `tools/measure-ram.ps1`).
+- `V2` → `shared/protocol/vectors/*.json` + `V2CryptoTest.kt` + `ProtocolVectorsTest.kt`.
+- `Red` → `VexaDeck/app/src/test/.../ContextReducerTest.kt`.
+- `RAM` → `shared/docs/RENDIMIENTO.md` (medición con `Vexa-Studio/tools/measure-ram.ps1`).
 - `Build` → compilación verificada el 2026-12-07 (`dotnet test`: 32/32; `npm run build` OK).
 
 ---
@@ -35,8 +35,8 @@ Evidencia abreviada:
 
 | Función | Plataforma | Estado | Evidencia | Frase de marketing | Límite conocido |
 |---|---|---|---|---|---|
-| Instalador Inno Setup con tarea programada sin UAC y reglas de firewall | PC | ⚠ | `installer/VexaDeck.iss`, `installer/build.ps1` | «Instalá y arrancá con Windows, sin configurar nada» | No se regeneró ni se ejecutó el Setup en esta ronda. |
-| Versión portable (`.zip`, datos en `data/`) | PC | ⚠ | `installer/build.ps1` | «Llevá VexaDeck en un pendrive» | Sin prueba de ejecución desde el ZIP. |
+| Instalador Inno Setup con tarea programada sin UAC y reglas de firewall | PC | ⚠ | `Vexa-Studio/installer/VexaDeck.iss`, `Vexa-Studio/installer/build.ps1` | «Instalá y arrancá con Windows, sin configurar nada» | No se regeneró ni se ejecutó el Setup en esta ronda. |
+| Versión portable (`.zip`, datos en `data/`) | PC | ⚠ | `Vexa-Studio/installer/build.ps1` | «Llevá VexaDeck en un pendrive» | Sin prueba de ejecución desde el ZIP. |
 | Carpeta de datos configurable y backup `config.bak.json` en cada migración | PC | ✅ | `Mig`: `MigrationKeepsUserBoardAndWritesBackup` | «Tus datos son tuyos y nunca se pierden al actualizar» | El backup se escribe en la primera escritura posterior a migrar. |
 | Autoarranque con Windows (`--background`) | PC | ⚠ | `StartupService.cs` | «Queda listo desde que encendés la PC» | Depende de la tarea programada del instalador. |
 | Bandeja nativa: Abrir Studio · Abrir carpeta de datos · Salir | PC | ⚠ | `Tray/NativeTray.cs` | «Vive en la bandeja, no molesta» | Sin prueba de clic en esta ronda. |
@@ -46,7 +46,7 @@ Evidencia abreviada:
 | Función | Plataforma | Estado | Evidencia | Frase de marketing | Límite conocido |
 |---|---|---|---|---|---|
 | Studio como proceso aparte que libera WebView2 al cerrar | PC | ✅ | `RAM`: 0 procesos `msedgewebview2` y **8,8 MB** con la ventana cerrada | «Cerrá Studio y la PC recupera la memoria» | El escenario con ventana abierta ronda 122 MB por el motor WebView2. |
-| 8 secciones: Inicio, Dispositivos, Modos, Pantalla, Botoneras, Apps, Telemetría, Sistema | PC | ✅ | `studio-web/src/App.tsx` + build del 2026-12-07 | «Todo el control en una sola ventana» | Sin prueba visual de cada sección en esta ronda. |
+| 8 secciones: Inicio, Dispositivos, Modos, Pantalla, Botoneras, Apps, Telemetría, Sistema | PC | ✅ | `Vexa-Studio/studio-web/src/App.tsx` + build del 2026-12-07 | «Todo el control en una sola ventana» | Sin prueba visual de cada sección en esta ronda. |
 | Diseñador de pantalla principal 12×6 con arrastrar y soltar, imán y deshacer/rehacer | PC | ⚠ | `DesignerSection.tsx` | «Armá tu pantalla como un tablero» | Sin prueba de uso en pantalla. |
 | Editor de botoneras: grilla 4×3, páginas, carpetas, botones de acción / toggle / fader / carpeta | PC | ⚠ | `BoardsSection.tsx`, `DeckPage.kt` | «Botoneras por capas, sin límite de páginas» | Sin prueba de uso en pantalla. |
 | Selector «Modo asignado» por botonera (`Board.modeId`) | PC | ✅ | `Ctx`: `BoardModeDrivesTheMode`, `BoardWithoutModeKeepsCurrentMode` | «Cada botonera puede cambiar el modo de la app» | — |
@@ -62,7 +62,7 @@ Evidencia abreviada:
 | 3 modos semilla (Normal, Gaming, Creación) con pantalla, botonera, barra y acento propios | PC + Celular | ✅ | `ModeTemplates.cs`, `Ctx` | «Tres formas de usar la PC, listas desde el día uno» | Se generan solo si la config no tiene modos. |
 | 6 botoneras semilla (Global, VS Code, Chrome, Spotify, Gamer, Creación) | PC + Celular | ✅ | `ConfigService.CreateDefault`, `GamerProfile/SpotifyProfile/CreationProfile` | «Traé botoneras listas para las apps que ya usás» | Editables o borrables; no son obligatorias. |
 | Detección de app activa por hook de Windows + sondeo de respaldo | PC | ✅ | `Ctx`: `HookPollingAndGcSurviveRealWindowSwitches` (verificado en esta PC con `VEXADECK_LIVE_DETECTION=1`) | «Detecta qué app tenés adelante al instante» | Verificado en un solo equipo; falta la pasada con celular. |
-| Contexto automático **atómico**: botonera + modo en un solo mensaje, con `seq`, `epoch` y `reason` | Ambos | ✅ | `Ctx` (6 tests de integración), `Red` (8 tests), vectores `context.changed` / `welcome` / `context.ack` | «Modo y botonera cambian juntos, una sola vez» | Falta la prueba manual con teléfono de `tools/context-selftest.ps1`. |
+| Contexto automático **atómico**: botonera + modo en un solo mensaje, con `seq`, `epoch` y `reason` | Ambos | ✅ | `Ctx` (6 tests de integración), `Red` (8 tests), vectores `context.changed` / `welcome` / `context.ack` | «Modo y botonera cambian juntos, una sola vez» | Falta la prueba manual con teléfono de `Vexa-Studio/tools/context-selftest.ps1`. |
 | Candado manual de modo: se respeta hasta que cambie la app activa | Ambos | ✅ | `Ctx`: `ManualModeHoldsOnlyWhileTheSameAppIsInFront` | «Si tocás un modo, se queda hasta que cambies de app» | — |
 | Candado de botonera (`board.pin`) con liberación explícita | Ambos | ✅ | `Ctx`: `PinnedBoardWins`, `PinAndReleaseReturnToTheAutomaticContext` | «Fijá una botonera y nadie te la mueve» | — |
 | Estado de contexto **por dispositivo** (dos celulares no se pisan) | Ambos | ✅ | `Ctx`: `TwoPhonesKeepTheirOwnContext` | «Cada celular tiene su propio contexto» | — |
@@ -118,7 +118,7 @@ Evidencia abreviada:
 | Diagnóstico de contexto (5 toques en el chip de PC) | Celular | ⚠ | `DiagnosticsSection`, `VexaApp.kt` | «Diagnóstico completo sin cables» | Sin prueba de los 5 toques en dispositivo. |
 | Conexión por QR, reconexión automática y pantalla «Encender la PC» | Celular | ⚠ | `PairScreen.kt`, `VexaClient.kt`, `WakeScreen.kt` | «Se reconecta solo; si la PC está apagada, la encendés» | Sin prueba de reconexión real. |
 | Varias PCs: guarda la lista y permite olvidarlas | Celular | ⚠ | `HostStore.kt`, ajustes en `VexaApp.kt` | «Todas tus PCs en un solo lugar» | No hay cambio de PC activa desde la app; solo se empareja u olvida. |
-| USB en la app nativa | Celular | ❌ | Sin referencias a ADB en `android/` | — | El Core ya soporta USB; el cliente nativo no. |
+| USB en la app nativa | Celular | ❌ | Sin referencias a ADB en `VexaDeck/` | — | El Core ya soporta USB; el cliente nativo no. |
 | Accesibilidad: descripciones en íconos principales | Celular | ⚠ | `contentDescription` en controles clave | — | Cobertura parcial, sin auditoría. |
 
 ---
@@ -152,5 +152,5 @@ Evidencia abreviada:
   biblioteca, playlists ni búsqueda.
 - **Sin cifras de rendimiento Android**: memoria, fotogramas y latencia toque→acción
   están sin medir; no se publican.
-- **Sin métricas de latencia LAN vs USB**: `docs/RENDIMIENTO.md` lo deja explícitamente
+- **Sin métricas de latencia LAN vs USB**: `shared/docs/RENDIMIENTO.md` lo deja explícitamente
   pendiente.

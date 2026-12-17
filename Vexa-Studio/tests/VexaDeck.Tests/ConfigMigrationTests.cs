@@ -94,7 +94,7 @@ public sealed class ConfigMigrationTests
     [Fact]
     public void ProtocolV3VectorsPass()
     {
-        var path = FindRepositoryFile("protocol", "v3.vectors.json");
+        var path = FindRepositoryFile("shared", "protocol", "v3.vectors.json");
         Assert.NotNull(path);
         Assert.Equal(0, ProtocolV3SelfTest.Run(path!));
     }

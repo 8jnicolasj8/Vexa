@@ -75,14 +75,14 @@ flowchart TD
 ## v0.3.0 — capas nuevas
 
 ```
-android/                    App Android nativa (Kotlin + Compose)
+VexaDeck/                    App Android nativa (Kotlin + Compose)
 ├─ app/src/main/java/app/vexadeck/android/net/   protocolo v2/v3 y reconexión
 ├─ app/src/main/java/app/vexadeck/android/ui/    Principal, Botonera, utilidades
 └─ app/src/test/            vectores del protocolo v2 (JVM)
 
-mobile/                     Shell Expo histórico (ya no se compila)
+VexaDeck/mobile/                     Shell Expo histórico (ya no se compila)
 
-server/src/VexaDeck.Server/
+Vexa-Studio/src/VexaDeck.Server/
 ├─ Services/ProtocolV2.cs   HMAC/HKDF y sobres firmados
 ├─ Services/HostIdentityService.cs  serverId, nombre, color, /api/ident, deep link
 ├─ Services/MdnsAdvertiser.cs       responder mDNS/DNS-SD sin dependencias
@@ -90,8 +90,8 @@ server/src/VexaDeck.Server/
 ├─ Services/WakeOnLan.cs            magic packet para probar desde el panel
 └─ Services/Dpapi.cs                claves v2 protegidas con DPAPI
 
-web/src/shared/transport/    BrowserTransport (PWA) · NativeTransport (bridge)
-web/src/client/store/        hosts[serverId] + activeHostId
+VexaDeck/legacy-pwa/src/shared/transport/    BrowserTransport (PWA) · NativeTransport (bridge)
+VexaDeck/legacy-pwa/src/client/store/        hosts[serverId] + activeHostId
 ```
 
 El servidor mantiene v1 y v2 sobre el mismo Kestrel. `/ws` conserva el

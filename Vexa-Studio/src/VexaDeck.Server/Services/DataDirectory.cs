@@ -14,22 +14,38 @@ internal static class DataDirectory
         if (File.Exists(Path.Combine(executableDir, "portable.flag")))
             return Path.Combine(executableDir, "data");
 
-        var appData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VexaDeck");
-        var legacyAppData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NexoDeck");
+        var appDataRoot = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        var appData = Path.Combine(appDataRoot, "Vexa");
+        var previousAppData = Path.Combine(appDataRoot, "VexaDeck");
+        var legacyAppData = Path.Combine(appDataRoot, "NexoDeck");
 
         var bootstrapPath = Path.Combine(appData, "bootstrap.json");
         var configured = ReadDataDir(bootstrapPath);
 
         if (configured is null)
         {
-            // Primera ejecución de VexaDeck: reutilizamos la carpeta personalizada
-            // de NexoDeck si existía, o migramos la carpeta estándar.
+            // Primera ejecución de Vexa: si VexaDeck tenía una carpeta
+            // personalizada se reutiliza; si no, se copia la carpeta estándar
+            // de VexaDeck a %AppData%\Vexa sin borrar la original.
+            var previousConfigured = ReadDataDir(Path.Combine(previousAppData, "bootstrap.json"));
             var legacyConfigured = ReadDataDir(Path.Combine(legacyAppData, "bootstrap.json"));
-            configured = legacyConfigured is not null && !SamePath(legacyConfigured, legacyAppData)
-                ? legacyConfigured
-                : appData;
+            if (legacyConfigured is not null && !SamePath(legacyConfigured, legacyAppData))
+            {
+                configured = legacyConfigured;
+                MigrateLegacyData(previousAppData, configured);
+            }
+            else if (previousConfigured is not null && !SamePath(previousConfigured, previousAppData))
+            {
+                configured = previousConfigured;
+                MigrateLegacyData(legacyAppData, configured);
+            }
+            else
+            {
+                configured = appData;
+                MigrateLegacyData(previousAppData, configured);
+                MigrateLegacyData(legacyAppData, configured);
+            }
 
-            MigrateLegacyData(legacyAppData, configured);
             WriteBootstrap(appData, configured);
         }
         else
@@ -66,8 +82,9 @@ internal static class DataDirectory
     }
 
     /// <summary>
-    /// Copia configuración, perfiles, scripts e íconos de la etapa NexoDeck.
-    /// No copia certificados ni logs: la CA nueva se genera con la identidad VexaDeck.
+    /// Copia configuración, perfiles, scripts e íconos de una etapa anterior
+    /// (VexaDeck o NexoDeck). Conserva la carpeta original intacta.
+    /// No copia certificados ni logs: la CA nueva se genera con la identidad propia.
     /// </summary>
     private static void MigrateLegacyData(string legacy, string target)
     {

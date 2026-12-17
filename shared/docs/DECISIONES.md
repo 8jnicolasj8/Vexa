@@ -1,5 +1,34 @@
 # Decisiones de implementación
 
+## 2026-12-17 — Migración al monorepo Vexa (Puerta P1, Parte A)
+
+### La raíz del repositorio sube a `Vexa/`
+El repositorio vivía en `Vexa/VexaDeck/`. Se creó la rama `migracion-vexa` y el tag `pre-migracion-vexa` sobre el estado previo, se movió `.git` a `Vexa/` y recién después se aplicaron los movimientos con `git mv`. `git log --follow` conserva el historial de los archivos movidos.
+
+### Carpetas y decisiones no especificadas en el maestro
+- `server/` pasó a `Vexa-Studio/src/` y `Vexa-Studio/tests/`; la solución se llama `Vexa-Studio.sln` (el proyecto y el espacio de nombres siguen siendo `VexaDeck.Server` para no tocar identificadores internos).
+- `VexaDeck/` contiene la app Android en la raíz del proyecto Gradle; `VexaDeck/legacy-pwa/` contiene la PWA congelada y `VexaDeck/mobile/` el shell Expo histórico.
+- `VexaDesk/` queda reservada con un `README.md` (se implementa en la etapa 02).
+- Los scripts de generación de vectores (`shared/protocol/generate-v2-vectors.mjs`) y de íconos/marca (`shared/design/scripts/`) se movieron a `shared/`.
+- `netlify.toml` queda en la raíz con `base = "Vexa-Landing"`.
+- La lista `VexaPrompts/` y los documentos `VEXADECK_FIX_CONTEXTO*.md` se agregaron a `.gitignore` (material de trabajo, no del repo).
+
+### Nombres visibles (D16 respetada)
+- Ejecutable: `VexaStudio.exe` (`AssemblyName`), con `--background` para solo Core y `--studio` para la ventana. La ventana y la bandeja dicen "Vexa Studio".
+- Instalador: nombre visible "Vexa", **AppId nuevo**, componente **Vexa Studio** obligatorio y **VexaDesk** opcional (desmarcado). Detecta instalaciones anteriores (VexaDeck/NexoDeck/OpenDeck) y ofrece desinstalarlas.
+- Los nombres de artefactos publicados (`VexaDeck-Setup-*.exe`, `VexaDeck-Portable.zip`, `VexaDeck-Android-*.apk`) se mantienen para no romper las descargas de la landing ya publicada.
+- Datos: `%AppData%\Vexa`; en la primera ejecución se **copia** la configuración de `%AppData%\VexaDeck` (o se reutiliza su ruta personalizada) sin borrar el original.
+- No se renombraron `vexadeck://`, `_vexadeck._tcp`, `applicationId app.vexadeck.android`, `NAMESPACE`, la criptografía v2 ni los campos del protocolo. La app Android sigue mostrándose como "VexaDeck".
+
+### Tokens generados
+- `shared/design/tokens.json` agrega proporciones, escala áurea web/app/espaciado, tamaño de isla, buscador y barra.
+- Tres generadores: `generate-css.mjs` (Studio), `generate-compose.mjs` (Android) y `generate-xaml.mjs` (WPF, salida `shared/design/generated/VexaTheme.xaml` hasta que VexaDesk tenga proyecto). `generate-tokens.mjs` corre los tres.
+- `brand.json` sigue usando `name: "VexaDeck"` porque la landing deriva de ahí sus textos y los nombres de descarga; se agregó el mapa `products` y la ruta `designSystem` nueva.
+
+### Skills
+`skills/engineering/superpowers/brainstorming/SKILL.md` existe en `Skills-Optimized` pero su flujo pide una conversación de diseño previa; el maestro ya trae el plan cerrado y el usuario pidió ejecutar P0 y P1. Se registra como no aplicada en esta corrida.
+
+
 ## 2026-12-07 — Contexto automático (app → botonera → modo)
 
 ### Una sola fuente de verdad y un mensaje atómico
@@ -33,7 +62,7 @@ también es el Explorador de archivos real. El watcher ya resolvía ventanas UWP
 ### Verificación
 24 tests de servidor (resolver, migración, servicio con dos celulares y ráfagas) y 4 de Android
 (reducer). La migración se probó sobre una copia de la config real. La prueba con el APK en un
-teléfono queda pendiente de hardware y está listada en `docs/DIAGNOSTICO-CONTEXTO.md`.
+teléfono queda pendiente de hardware y está listada en `shared/docs/DIAGNOSTICO-CONTEXTO.md`.
 
 ## 2026-12-07 — Modo en el celular, catálogo de apps y barra de telemetría
 
@@ -91,7 +120,7 @@ eso queda dicho en la propia pantalla cuando falta la MAC.
 La tarea programada del instalador (`schtasks /sc onlogon`) podía no crearse sin
 administrador y el ícono de la bandeja quedaba invisible. Ahora el instalador
 escribe `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` con
-`VexaDeck.exe --background`, Studio lo puede consultar/cambiar en caliente
+`VexaStudio.exe --background`, Studio lo puede consultar/cambiar en caliente
 (`GET/POST /api/admin/startup`) y la bandeja se re-registra cuando Explorer
 recrea la barra (`TaskbarCreated`).
 
@@ -105,7 +134,7 @@ ya distribuidas. `versionCode` 20000.
 
 ### Studio como app React servida por el Core
 Studio no reutiliza el panel viejo (`wwwroot/admin.html`, JavaScript vanilla): se
-escribió una app React + Vite (`studio-web/`) que consume la API de loopback y se
+escribió una app React + Vite (`Vexa-Studio/studio-web/`) que consume la API de loopback y se
 publica en `wwwroot/studio`. El panel viejo se conserva para funciones heredadas,
 pero `/studio` también exige loopback en el middleware.
 
@@ -119,28 +148,28 @@ El release 2.0.0 se firmó, en un principio, con `signingConfigs.debug`. La clav
 depuración vive en `~/.android/debug.keystore` y cambia en cada máquina, así que el
 APK del CI y el local tenían firmas distintas: instalar uno sobre el otro falla con
 conflicto de firma, y el instalador queda rechazado sin más explicación. Ahora
-`android/app/vexadeck-release.keystore` (alias `vexadeck`) se versiona a propósito y
+`VexaDeck/app/vexadeck-release.keystore` (alias `vexadeck`) se versiona a propósito y
 `build.gradle` firma con v1/v2/v3; los secretos `-Pandroid.injected.signing.*` siguen
 reemplazándola en el CI si están definidos. Como la firma cambió respecto del primer
 APK publicado, hay que desinstalar una copia previa de 2.0.0 antes de instalar esta.
 
 ### Errores de compilación del scaffold
-`android/app/build.gradle` tenía contenido Kotlin DSL en un archivo Groovy y el
+`VexaDeck/app/build.gradle` tenía contenido Kotlin DSL en un archivo Groovy y el
 `compileSdk` no se leía; se reescribió en Groovy. El instalador y `build.ps1` seguían
-apuntando a `net8.0` y a `VexaDeck.Server.exe`: ahora publican `VexaDeck.exe` sobre
+apuntando a `net8.0` y a `VexaDeck.Server.exe`: ahora publican `VexaStudio.exe` sobre
 `net10.0-windows10.0.19041.0`.
 
 ### Alcance no implementado en esta versión
 M8 (varias PCs simultáneas y USB/ADB dentro de la app nativa) y los tests de capturas
-quedan documentados como pendientes en `docs/ESTADO-ACTUAL.md`; no se agregaron
+quedan documentados como pendientes en `shared/docs/ESTADO-ACTUAL.md`; no se agregaron
 funciones fuera del blueprint.
 
 ## 2026-12-04 — identidad visual y sitio
 
-### El sistema visual vive en `design/tokens.json`
-El sitio no inventa colores: `website/src/styles/global.css` declara en `@theme` los mismos valores
-que `design/tokens.json`, para que Android y Studio puedan consumir la misma fuente cuando se
-implementen. Se adoptó el sistema "Obsidiana + Brasa" del plan (`docs/PLAN-V1.md`, sección 10):
+### El sistema visual vive en `shared/design/tokens.json`
+El sitio no inventa colores: `Vexa-Landing/src/styles/global.css` declara en `@theme` los mismos valores
+que `shared/design/tokens.json`, para que Android y Studio puedan consumir la misma fuente cuando se
+implementen. Se adoptó el sistema "Obsidiana + Brasa" del plan (`shared/docs/PLAN-V1.md`, sección 10):
 fondo obsidiana, un solo acento cálido y turquesa reservado a estados correctos.
 
 ### Las maquetas del sitio son vistas de diseño, no capturas
@@ -150,7 +179,7 @@ nuevos y el texto las presenta como "vista de diseño de la interfaz". Cuando la
 existan, se reemplazan por capturas reales.
 
 ### Tipografía
-Se empaquetaron Geist y Geist Mono (SIL OFL) como `woff2` en `website/public/fonts/`, sin CDN, para
+Se empaquetaron Geist y Geist Mono (SIL OFL) como `woff2` en `Vexa-Landing/public/fonts/`, sin CDN, para
 cumplir la promesa de cero llamadas a internet del sitio y de la app.
 
 ## 2026-11-17 — v0.2.0
@@ -234,9 +263,9 @@ control se libera `CoreWebView2` y el entorno nativo se cierra con él; el
 
 ### M9: Instalador y Empaquetado
 
-- Script Inno Setup 6 (`installer/VexaDeck.iss`) para instalación desatendida con creación de reglas de firewall y tarea programada de inicio con privilegios elevados (`schtasks /rl highest`).
+- Script Inno Setup 6 (`Vexa-Studio/installer/VexaDeck.iss`) para instalación desatendida con creación de reglas de firewall y tarea programada de inicio con privilegios elevados (`schtasks /rl highest`).
 - Versión portable con detección de `portable.flag`.
-- Script de automatización integral `installer/build.ps1` que compila frontend, publica backend y genera el instalador y zip portable.
+- Script de automatización integral `Vexa-Studio/installer/build.ps1` que compila frontend, publica backend y genera el instalador y zip portable.
 
 ---
 
@@ -248,18 +277,18 @@ control se libera `CoreWebView2` y el entorno nativo se cierra con él; el
 - **El hook tiene hilo y bucle propios** (independiente de la bandeja y de Studio) y **sondeo de respaldo cada 500 ms**; el delegado se deja en una raíz estática (J1–J3). En la versión anterior el hook vivía en el hilo de la bandeja, que sí bombea mensajes: no era la causa del fallo, pero dependía de ese detalle.
 - **`context.ack` después de dibujar**: el servidor deja de adivinar si el celular aplicó el cambio; registra `applied`, el `seq`, el `epoch` y el motivo del descarte en la misma línea de tiempo (`corrId`) que la detección.
 - **El reducer valida ids**: un `boardId`/`modeId` que el celular no conoce se descarta con motivo, se confirma con `applied=false` y se pide `resync` en vez de ignorarlo en silencio (J14).
-- **Vectores compartidos en `protocol/vectors/`**: un solo archivo lo escribe C# y lo parsea Kotlin con el deserializador real, para que un renombre no rompa solo un lado (J11).
-- **El autotest no se marca como validado sin teléfono**: `docs/DIAGNOSTICO-CONTEXTO-R2.md` separa lo probado en esta PC de lo que falta en hardware.
+- **Vectores compartidos en `shared/protocol/vectors/`**: un solo archivo lo escribe C# y lo parsea Kotlin con el deserializador real, para que un renombre no rompa solo un lado (J11).
+- **El autotest no se marca como validado sin teléfono**: `shared/docs/DIAGNOSTICO-CONTEXTO-R2.md` separa lo probado en esta PC de lo que falta en hardware.
 
 ---
 
 ## Inventario de funciones — Parte 2 (2026-12-07)
 
-- **Solo cuenta la evidencia, y la evidencia se escribe**: `docs/FUNCIONES.md` usa tres estados y cada fila lleva test, medición o paso manual. Un ⚠ significa «existe y compila pero no pasó por hardware»; no se puede publicar. Los ítems sin evidencia posible se marcan ❌ aunque el campo exista en la config (vibración de alertas, reordenar botones desde el celular).
-- **`marketing/features.json` es solo la lista de ✅**: 19 ítems verificados hoy. Se agregan los ⚠ cuando `docs/PRUEBAS.md` se corra en hardware y se anote la fecha; así la landing nunca adelanta una función no probada.
+- **Solo cuenta la evidencia, y la evidencia se escribe**: `shared/docs/FUNCIONES.md` usa tres estados y cada fila lleva test, medición o paso manual. Un ⚠ significa «existe y compila pero no pasó por hardware»; no se puede publicar. Los ítems sin evidencia posible se marcan ❌ aunque el campo exista en la config (vibración de alertas, reordenar botones desde el celular).
+- **`Vexa-Landing/marketing/features.json` es solo la lista de ✅**: 19 ítems verificados hoy. Se agregan los ⚠ cuando `shared/docs/PRUEBAS.md` se corra en hardware y se anote la fecha; así la landing nunca adelanta una función no probada.
 - **Los números se cuentan, no se estiman**: 26 acciones (`shared/actionSchemas.json`), 9 widgets (`HomePage.kt`), 8 secciones de Studio (`App.tsx`), 3 modos y 6 botoneras semilla, 49 rutas internas. El script de conteo queda descrito al pie de cada tabla.
 - **El inventario no promete lo que el cliente viejo hace**: la PWA v1 sigue congelada y no tiene Modos, widgets ni contexto automático, por eso figura en «Lo que NO hace».
-- **`marketing/CAPTURAS.md` depende de la pasada manual**: se escribió la lista exacta (archivo, preparación, resolución y contenido) pero no se generaron capturas: sin teléfono no hay nada que fotografiar de forma honesta.
+- **`Vexa-Landing/marketing/CAPTURAS.md` depende de la pasada manual**: se escribió la lista exacta (archivo, preparación, resolución y contenido) pero no se generaron capturas: sin teléfono no hay nada que fotografiar de forma honesta.
 
 ---
 
@@ -268,11 +297,11 @@ control se libera `CoreWebView2` y el entorno nativo se cierra con él; el
 - **App Android con Expo + WebView**: se reutiliza el cliente web dentro del APK en lugar de reescribir la UI en React Native. Todo lo nuevo del cliente aparece automáticamente en la app.
 - **Red en la capa nativa**: el WebView no abre sockets; el bridge JSON es la única vía. Así el APK controla reconexión, USB y Wake-on-LAN.
 - **`ws://` con mensajes firmados**: no se instala ninguna CA en el celular. Se acepta que el contenido no viaje cifrado y se documenta la limitación en README/SECURITY.
-- **`applicationId` en un solo lugar**: `mobile/app.config.ts` exporta `APPLICATION_ID`.
+- **`applicationId` en un solo lugar**: `VexaDeck/mobile/app.config.ts` exporta `APPLICATION_ID`.
 - **mDNS sin dependencia**: se implementó un responder mínimo de `_vexadeck._tcp.local` en lugar de sumar una librería, para no crecer el instalador ni arriesgar incompatibilidades.
 - **USB con ADB opt-in**: ADB nunca se redistribuye; se descarga solo si el usuario toca el botón, desde `dl.google.com`.
 - **Wake-on-LAN desde la app** (pedido explícito del usuario, aunque el documento lo dejaba fuera de alcance): el magic packet lo envía el celular por UDP a los broadcasts locales, porque el servidor está apagado cuando hace falta. Requiere la MAC, que se entrega en el QR de emparejamiento.
 - **Límite de 5 conexiones simultáneas**: la app conecta las primeras cinco PCs emparejadas; las demás quedan offline hasta que se las active.
 - **Vectores compartidos**: en vez de un proyecto xUnit nuevo, la verificación C# vive en `--verify-v2` y se ejecuta con el mismo JSON que usa Jest.
 - **USB Modo B (tethering) queda para 0.3.1**: el Modo A por ADB cubre el caso principal y no requiere activar el anclaje cada vez. El modo B necesita reglas de firewall por subred del adaptador RNDIS y pruebas en hardware variado.
-- **El APK no se compiló en este entorno**: no hay Android SDK ni JDK 17 acá. El código, el workflow y la documentación quedan listos; el primer APK firmado sale del workflow `release-android` o de `docs/ANDROID.md`.
+- **El APK no se compiló en este entorno**: no hay Android SDK ni JDK 17 acá. El código, el workflow y la documentación quedan listos; el primer APK firmado sale del workflow `release-android` o de `shared/docs/ANDROID.md`.

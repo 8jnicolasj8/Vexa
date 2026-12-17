@@ -11,7 +11,7 @@ namespace VexaDeck.Server.Services;
 internal static class StartupService
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "VexaDeck";
+    private const string ValueName = "VexaStudio";
 
     public static string ExecutablePath
     {

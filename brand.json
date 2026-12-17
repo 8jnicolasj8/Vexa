@@ -1,10 +1,16 @@
 {
   "name": "VexaDeck",
   "tagline": "Tu celular, ahora es una botonera para tu PC.",
-  "repo": "https://github.com/8jnicolasj8/VexaDeck",
+  "repo": "https://github.com/8jnicolasj8/Vexa",
   "siteUrl": "https://vexadeck-app.netlify.app",
   "accent": "#FF7A3D",
   "accentAlt": "#3DDBC4",
   "bg": "#0B0C0F",
-  "designSystem": "design/tokens.json"
+  "designSystem": "shared/design/tokens.json",
+  "products": {
+    "studio": "Vexa Studio",
+    "deck": "VexaDeck",
+    "desk": "VexaDesk",
+    "installer": "Vexa"
+  }
 }

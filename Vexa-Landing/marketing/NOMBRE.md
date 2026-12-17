@@ -40,7 +40,7 @@ Nombres propuestos; **no** se comprobó disponibilidad. Completar con los mismos
 ## Si se decide cambiar
 
 1. Editar `brand.json` (`name`, `tagline`).
-2. Reemplazar el nombre en `marketing/` (textos y nombres de archivo de descarga).
-3. Actualizar `website/public/_redirects` y `robots.txt`.
+2. Reemplazar el nombre en `Vexa-Landing/marketing/` (textos y nombres de archivo de descarga).
+3. Actualizar `Vexa-Landing/public/_redirects` y `robots.txt`.
 4. Volver a compilar la landing y re-renderizar el video.
 5. Renombrar el repositorio en GitHub (los enlaces viejos redirigen).

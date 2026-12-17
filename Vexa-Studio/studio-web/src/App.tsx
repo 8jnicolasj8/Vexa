@@ -106,7 +106,7 @@ export function App() {
         <div className="flex items-center gap-2 px-4 py-4">
           <img
             src="/studio/brand/logo.png"
-            alt="VexaDeck"
+            alt="Vexa Studio"
             width={28}
             height={28}
             className="h-7 w-7 shrink-0 object-contain"

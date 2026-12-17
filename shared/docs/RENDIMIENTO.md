@@ -3,11 +3,11 @@
 Medición del **Working Set - Private** (contador `\Process V2(*)\Working Set - Private`) de
 `VexaDeck.Server.exe` y de todos sus procesos hijo `msedgewebview2.exe`.
 
-Herramienta: `tools/measure-ram.ps1`.
+Herramienta: `Vexa-Studio/tools/measure-ram.ps1`.
 
 ```powershell
 # Publicar primero el binario self-contained que se quiere medir
-dotnet publish server/src/VexaDeck.Server/VexaDeck.Server.csproj -c Release -r win-x64 --self-contained true
+dotnet publish Vexa-Studio/src/VexaDeck.Server/VexaDeck.Server.csproj -c Release -r win-x64 --self-contained true
 
 # A = ventana abierta · B = ventana cerrada (bandeja) · C = cerrada + celular conectado
 .\tools\measure-ram.ps1 -Scenario All -Samples 5 -IntervalMs 2000

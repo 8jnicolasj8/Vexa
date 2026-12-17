@@ -1,5 +1,5 @@
 // Deterministic protocol v2 vectors shared by the C# server and the Android app.
-// Run: node tools/generate-v2-vectors.mjs > docs/protocol-v2-vectors.json
+// Run: node shared/protocol/generate-v2-vectors.mjs  (writes shared/docs/protocol-v2-vectors.json)
 import { createHmac, hkdfSync } from 'crypto';
 import { writeFileSync } from 'fs';
 import { dirname, join } from 'path';

@@ -2,7 +2,7 @@
 
 Botonera macro local y monitor de telemetría por LAN para Windows. Convierte cualquier celular o tablet en un Stream Deck personal con cero dependencias en la nube y privacidad absoluta.
 
-![VexaDeck](docs/assets/vexadeck-logo.png)
+![VexaDeck](shared/docs/assets/vexadeck-logo.png)
 
 ## ✨ Características principales
 
@@ -16,11 +16,11 @@ Botonera macro local y monitor de telemetría por LAN para Windows. Convierte cu
 - **Acciones y Multimedia**: Atajos de teclado (`hotkey`), volumen maestro y por aplicación (WASAPI), salidas de audio, toggles sincronizados y widget **Reproduciendo vía SMTC** (Spotify de escritorio y cualquier reproductor, sin cuentas ni Premium).
 - **Portapapeles Bidireccional**: Envía y recibe texto entre el celular y la PC al instante con historial de los últimos 10 elementos en memoria.
 - **Scripts Seguros (.vbs)**: Ejecución de scripts locales con lista blanca estricta y protección contra path-traversal.
-- **VexaDeck Studio**: ventana de escritorio propia (proceso separado sobre WebView2) con diseñador de pantalla principal 12×6, editor de botoneras y páginas, asignación app → botonera, telemetría y alertas, dispositivos y sistema.
+- **Vexa Studio**: ventana de escritorio propia (proceso separado sobre WebView2) con diseñador de pantalla principal 12×6, editor de botoneras y páginas, asignación app → botonera, telemetría y alertas, dispositivos y sistema.
 
 ### Novedades en 2.0.0
 - **App Android nativa** con Modos, widgets y barra de telemetría; reemplaza el shell Expo con WebView.
-- **VexaDeck Studio** rediseñado, con vista previa del celular y guardado automático.
+- **Vexa Studio** rediseñado, con vista previa del celular y guardado automático.
 - **Core y Studio separados**: cerrar Studio libera WebView2 y deja el servidor liviano en la bandeja.
 - **.NET 10 LTS** y configuración v3 con migración automática desde perfiles.
 - **Reproduciendo por SMTC**: sin login de Spotify; funciona con cualquier reproductor de Windows.
@@ -41,7 +41,7 @@ Descargá `VexaDeck-Setup-1.1.1.exe` desde la sección de lanzamientos o compila
 Descargá y descomprimí `VexaDeck-1.1.1-portable.zip` en cualquier carpeta o pendrive. Los datos se guardan en la subcarpeta local `data/`.
 
 ### Opción 3: App Android
-Descargá `VexaDeck-Android.apk` desde el release, aceptá "instalar apps de esta fuente" y escaneá el QR de **Panel → Emparejar → Android (app)**. Requiere Android 8 o superior y no necesita ningún certificado. Detalles de compilación y firma en [`docs/ANDROID.md`](docs/ANDROID.md).
+Descargá `VexaDeck-Android.apk` desde el release, aceptá "instalar apps de esta fuente" y escaneá el QR de **Panel → Emparejar → Android (app)**. Requiere Android 8 o superior y no necesita ningún certificado. Detalles de compilación y firma en [`docs/ANDROID.md`](shared/docs/ANDROID.md).
 
 ---
 
@@ -57,36 +57,41 @@ Descargá `VexaDeck-Android.apk` desde el release, aceptá "instalar apps de est
 
 Ejecutá el script de build integral:
 ```powershell
-powershell -ExecutionPolicy Bypass -File installer/build.ps1
+powershell -ExecutionPolicy Bypass -File Vexa-Studio/installer/build.ps1
 ```
 
-Este script compila la PWA y **VexaDeck Studio**, publica el servidor .NET auto-contenido y genera el portable `.zip`, el instalador `VexaDeck-Setup-2.0.0.exe` y `SHA256SUMS.txt` en `dist/`.
+Este script compila la PWA y **Vexa Studio**, publica el servidor .NET auto-contenido y genera el portable `.zip`, el instalador `VexaDeck-Setup-2.0.0.exe` y `SHA256SUMS.txt` en `dist/`.
 
 Para la app Android hace falta JDK 17 y el Android SDK (plataforma 35):
 ```bash
-cd android && ./gradlew assembleRelease
-# APK: android/app/build/outputs/apk/release/app-release.apk
+cd VexaDeck && ./gradlew assembleRelease
+# APK: VexaDeck/app/build/outputs/apk/release/app-release.apk
 ```
 
-Con `VexaDeck.exe` corriendo, Studio se abre en `http://127.0.0.1:47802/studio/` (sólo loopback).
+Con `VexaStudio.exe` corriendo (`--background` para solo Core, `--studio` para la ventana), Studio se abre en `http://127.0.0.1:47802/studio/` (sólo loopback).
 
 ---
 
 ## 📂 Estructura del Proyecto
 
 ```
-VexaDeck/
-├── server/              # Core .NET 10 (Kestrel, WASAPI, sensores, SMTC, Tray, Studio)
-│   └── src/VexaDeck.Server/
-├── studio-web/          # VexaDeck Studio (React, TypeScript, Vite, Zustand)
-├── android/             # App Android nativa (Kotlin + Jetpack Compose)
-├── web/                 # PWA congelada (React, TypeScript, Vite, Tailwind)
-├── mobile/              # Shell Expo histórico (ya no se compila)
-├── installer/           # Script Inno Setup 6 y build.ps1
-├── website/             # Sitio oficial (Astro + Tailwind)
-├── design/               # Tokens, marca e inspiración visual
-├── docs/                # Documentación técnica, plan y arquitectura
-└── marketing/           # Material de lanzamiento
+Vexa/
+├── Vexa-Studio/         # Core + Studio .NET 10 (Kestrel, WASAPI, sensores, SMTC, Tray, WebView2)
+│   ├── src/VexaDeck.Server/
+│   ├── tests/VexaDeck.Tests/
+│   ├── studio-web/      # Vexa Studio UI (React, TypeScript, Vite, Zustand)
+│   ├── installer/       # Inno Setup 6 y build.ps1
+│   └── tools/           # Autotest de contexto, medición de RAM y utilidades
+├── VexaDeck/            # App Android nativa (Kotlin + Jetpack Compose)
+│   ├── legacy-pwa/      # PWA congelada (React, TypeScript, Vite, Tailwind)
+│   └── mobile/          # Shell Expo histórico (ya no se compila)
+├── VexaDesk/            # Capa de escritorio WPF (reservada para la etapa 02)
+├── Vexa-Landing/        # Sitio oficial (Astro + Tailwind)
+│   └── marketing/       # Material de lanzamiento
+└── shared/
+    ├── protocol/        # Esquema v3, vectores y generador de vectores
+    ├── design/          # tokens.json, fuentes, íconos y generadores CSS/Compose/XAML
+    └── docs/            # Documentación técnica, plan y arquitectura
 ```
 
 ---
@@ -94,9 +99,9 @@ VexaDeck/
 ## 📖 Documentación adicional
 
 - [English Documentation (README.en.md)](README.en.md)
-- [Estado actual y plan v1 (docs/ESTADO-ACTUAL.md)](docs/ESTADO-ACTUAL.md)
-- [Arquitectura del Sistema (docs/ARQUITECTURA.md)](docs/ARQUITECTURA.md)
-- [Protocolo WebSocket y Seguridad (docs/PROTOCOLO.md)](docs/PROTOCOLO.md)
+- [Estado actual y plan v1 (shared/docs/ESTADO-ACTUAL.md)](shared/docs/ESTADO-ACTUAL.md)
+- [Arquitectura del Sistema (shared/docs/ARQUITECTURA.md)](shared/docs/ARQUITECTURA.md)
+- [Protocolo WebSocket y Seguridad (shared/docs/PROTOCOLO.md)](shared/docs/PROTOCOLO.md)
 - [Política de Seguridad (SECURITY.md)](SECURITY.md)
 - [Avisos de Terceros y Licencias (THIRD-PARTY-NOTICES.md)](THIRD-PARTY-NOTICES.md)
 - [Guía de Contribución (CONTRIBUTING.md)](CONTRIBUTING.md)

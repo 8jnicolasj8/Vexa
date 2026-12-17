@@ -15,11 +15,11 @@
 1. Clonar el repositorio.
 2. Compilar el backend:
    ```powershell
-   dotnet build server/src/VexaDeck.Server/VexaDeck.Server.csproj
+   dotnet build Vexa-Studio/src/VexaDeck.Server/VexaDeck.Server.csproj
    ```
 3. Compilar el frontend web:
    ```powershell
-   npm --prefix web install
-   npm --prefix web run build
+   npm --prefix VexaDeck/legacy-pwa install
+   npm --prefix VexaDeck/legacy-pwa run build
    ```
 4. Ejecutar las pruebas automatizadas de verificación (`test-m3.ps1`, `test-m4.ps1`, `test-m5.ps1`, `test-m6.ps1`, `test-m7.ps1`, `test-m8.ps1`).

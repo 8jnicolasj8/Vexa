@@ -1,5 +1,5 @@
 [build]
-  base = "website"
+  base = "Vexa-Landing"
   command = "npm run build"
   publish = "dist"
 
