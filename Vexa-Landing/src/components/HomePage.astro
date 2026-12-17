@@ -3,8 +3,11 @@ import { brand, flags } from '../lib/brand';
 import { copy, type Lang } from '../i18n';
 import DownloadCards from './DownloadCards.astro';
 import DeckMock from './DeckMock.astro';
-import StudioMock from './StudioMock.astro';
 import Icon from './Icon.astro';
+import Ecosystem from './Ecosystem.astro';
+import DeskShowcase from './DeskShowcase.astro';
+import Performance from './Performance.astro';
+import WindowFrame from './WindowFrame.astro';
 
 const { lang } = Astro.props as { lang: Lang };
 const t = copy[lang];
@@ -72,6 +75,8 @@ const [titleBefore, titleAfter = ''] = t.hero.title.split(t.hero.highlight);
   </div>
 </section>
 
+<Ecosystem lang={lang} />
+
 <section id="como-funciona" class="mx-auto max-w-6xl scroll-mt-24 px-5 py-20">
   <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
@@ -133,7 +138,10 @@ const [titleBefore, titleAfter = ''] = t.hero.title.split(t.hero.highlight);
         <DeckMock lang={lang} view="home" class="max-w-[520px]" />
       </div>
       <figcaption class="border-t border-line/70 p-5">
-        <span class="font-mono text-[11px] text-accent">01</span>
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] text-accent">01</span>
+          <span class="rounded-full border border-line px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-muted">{lang === 'es' ? 'Vista de diseño' : 'Design view'}</span>
+        </div>
         <h3 class="mt-2 text-lg font-semibold tracking-[-0.01em]">{t.gallery.items[0].title}</h3>
         <p class="mt-1.5 text-sm leading-relaxed text-ink2">{t.gallery.items[0].body}</p>
       </figcaption>
@@ -144,24 +152,44 @@ const [titleBefore, titleAfter = ''] = t.hero.title.split(t.hero.highlight);
         <DeckMock lang={lang} view="keys" class="max-w-[420px]" />
       </div>
       <figcaption class="border-t border-line/70 p-5">
-        <span class="font-mono text-[11px] text-accent">02</span>
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] text-accent">02</span>
+          <span class="rounded-full border border-line px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-muted">{lang === 'es' ? 'Vista de diseño' : 'Design view'}</span>
+        </div>
         <h3 class="mt-2 text-lg font-semibold tracking-[-0.01em]">{t.gallery.items[1].title}</h3>
         <p class="mt-1.5 text-sm leading-relaxed text-ink2">{t.gallery.items[1].body}</p>
       </figcaption>
     </figure>
 
     <figure class="card md:col-span-12 overflow-hidden">
-      <div class="bg-bg/70 p-3 sm:p-6">
-        <StudioMock lang={lang} />
+      <div class="grid gap-4 bg-bg/70 p-3 sm:p-6 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <WindowFrame title="Vexa Studio · Inicio" label={lang === 'es' ? 'Captura real' : 'Real capture'}>
+            <img src="/captures/pc_inicio.png" alt={t.gallery.items[2].alt} width="669" height="598" loading="lazy" class="h-auto w-full" />
+          </WindowFrame>
+        </div>
+        <div class="grid gap-4 lg:col-span-5">
+          <WindowFrame title="Vexa Studio · Modos">
+            <img src="/captures/pc_modos.png" alt={lang === 'es' ? 'Pestaña Modos de Vexa Studio con Normal, Gaming y Creación.' : 'Vexa Studio Modes tab with Normal, Gaming and Creation.'} width="669" height="598" loading="lazy" class="h-auto w-full" />
+          </WindowFrame>
+          <WindowFrame title="Vexa Studio · Botoneras">
+            <img src="/captures/pc_botoneras.png" alt={lang === 'es' ? 'Diseñador de botoneras de Vexa Studio con la botonera Global y sus teclas.' : 'Vexa Studio deck designer with the Global deck and its keys.'} width="669" height="598" loading="lazy" class="h-auto w-full" />
+          </WindowFrame>
+        </div>
       </div>
       <figcaption class="border-t border-line/70 p-5">
-        <span class="font-mono text-[11px] text-accent">03</span>
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] text-accent">03</span>
+          <span class="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-accent">{lang === 'es' ? 'Captura real · PC' : 'Real capture · PC'}</span>
+        </div>
         <h3 class="mt-2 text-lg font-semibold tracking-[-0.01em]">{t.gallery.items[2].title}</h3>
         <p class="mt-1.5 text-sm leading-relaxed text-ink2">{t.gallery.items[2].body}</p>
       </figcaption>
     </figure>
   </div>
 </section>
+
+<DeskShowcase lang={lang} />
 
 <section id="privacidad" class="scroll-mt-24 border-y border-line/60 bg-panel/40">
   <div class="relative mx-auto max-w-6xl px-5 py-20">
@@ -185,6 +213,8 @@ const [titleBefore, titleAfter = ''] = t.hero.title.split(t.hero.highlight);
     </p>
   </div>
 </section>
+
+<Performance lang={lang} />
 
 <DownloadCards lang={lang} />
 

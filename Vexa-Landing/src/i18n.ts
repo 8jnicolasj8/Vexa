@@ -97,7 +97,7 @@ const rawCopy: Record<Lang, Copy> = {
     },
     gallery: {
       title: 'Mirá cómo se ve',
-      lead: 'Vista de diseño de la interfaz: pantalla principal, botonera y panel de escritorio.',
+      lead: 'Las pantallas del celular son vistas de diseño (captura real pendiente); Vexa Studio y VexaDesk se muestran con capturas reales tomadas en Windows 11.',
       items: [
         {
           title: 'La pantalla principal',
@@ -271,7 +271,7 @@ const rawCopy: Record<Lang, Copy> = {
     },
     gallery: {
       title: 'See how it looks',
-      lead: 'Design preview of the interface: home screen, deck and desktop panel.',
+      lead: 'Phone screens are design views (real capture pending); Vexa Studio and VexaDesk are shown with real captures taken on Windows 11.',
       items: [
         {
           title: 'The home screen',

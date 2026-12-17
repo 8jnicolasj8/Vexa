@@ -137,6 +137,21 @@ Evidencia abreviada:
 5. **8,8 MB en reposo.** Studio es un proceso aparte que libera WebView2 al cerrar
    (✅ medido con `measure-ram.ps1`).
 
+## VexaDesk (2026-12-17)
+
+> Estado según `reports/p2-2026-12-17.md` y `reports/p3-p5-2026-12-17.md`. Sin prueba en pantalla ni en hardware en esta corrida: todas las funciones de interfaz quedan en ⚠ hasta que el usuario las pruebe.
+
+| Función | Plataforma | Estado | Evidencia | Frase de marketing | Límite conocido |
+|---|---|---|---|---|---|
+| Sección VexaDesk en Studio (5 pestañas) | PC | ⚠ | `VexaDeskSection.tsx`, `npm run build` OK | — | No se abrió en pantalla. |
+| API local `/desk` y `/api/desk/*` con token DPAPI (401 sin token, 200 con token) | PC | ✅ | `DeskTests.DeskApiRequiresTokenAndNotifyReachesDeskSocket` | — | Solo loopback 47802. |
+| `vexa notify` → `agent.event` por WebSocket `/desk` | PC | ✅ | Mismo test de integración; `shared/docs/agentes.md` | — | Hooks de Claude Code/Codex no probados con las herramientas reales. |
+| Config v5 con `desk`, migración con backup | PC | ✅ | `ConfigMigrationTests`, 35/35 tests | — | — |
+| Buscador rápido de apps (atajo global, favoritos, índice Inicio/AppsFolder) | PC | ⚠ | `LauncherWindow`/`AppIndexer`, 11/11 tests de lógica | — | Sin prueba en escritorio ni mediciones. |
+| Isla dinámica con 5 módulos y cola de prioridad | PC | ⚠ | `IslandWindow`, tests de cola/inactividad/pomodoro | — | Sin capturas ni prueba visual; calendario real pendiente. |
+| Barra propia con AppBar, restauración y atajo de emergencia | PC | ⚠ | `TaskbarWindow`, `TaskbarHost`, `--restore-taskbar` | — | Sin prueba de muerte del proceso; falta manejo de reinicio de Explorer; radios con acceso directo de respaldo. |
+| Calendario Google (PKCE + DPAPI + `reauth`) | PC | ⚠ | `CalendarService`, parseo testeado | — | Falta conectar una cuenta real del usuario. |
+
 ## Lo que NO hace (honesto)
 
 - **iPhone**: solo existe la PWA v1 congelada, sin Modos, widgets ni contexto automático.
@@ -154,3 +169,15 @@ Evidencia abreviada:
   están sin medir; no se publican.
 - **Sin métricas de latencia LAN vs USB**: `shared/docs/RENDIMIENTO.md` lo deja explícitamente
   pendiente.
+
+## Pruebas de hardware 2026-12-17 (VexaDesk Debug, Windows 11, 1366×768)
+
+Probado con un celular ausente (0 dispositivos) y el Core de pruebas en `.tmp/hw-data`:
+
+- ✅ Buscador: `Ctrl+Alt+Space` abre; favoritos visibles; Esc y clic fuera cierran; búsqueda "chr" → Chrome, "cod" → VS Code, "calc" → Calculadora (UWP), "note" → Sticky Notes/OneNote (UWP), "bloc" → Bloc de notas; Enter lanza Calculadora y Bloc de notas; traer Chrome al frente funciona.
+- ✅ Isla: hover expande 144×36 → 340×210; módulos visibles; `notify --tool X --status done/error` (exit 0) muestra aviso y lista; error preempts done; "Cerrar" descarta; Pomodoro iniciar/pausar funciona (24:54 → 24:35); Calendario muestra "Falta el Client ID de Google.".
+- ✅ Barra propia: 560×68 centrada; AppBar reserva el borde inferior; apps por botonera (`chrome`, `gamer`) y acento del modo (brasa/violeta); panel central (Red, Mezclador con volumen general y por app, Resumen); «Otras ventanas» lista y activa ventanas; clic en la barra ya no cambia el contexto (arreglado: `vexadesk.exe` ignorado).
+- ✅ Matar `VexaDesk.exe`: el supervisor del Core lo reinicia ~1,5 s después y la barra nativa queda visible; archivo de recuperación escrito.
+- ✅/NO PROBADO (implementado después, compilado, sin prueba de hardware todavía): Wi-Fi y Bluetooth con `Windows.Devices.Radios` (encender/apagar con respaldo a ajustes); `TaskbarCreated` para reocultar la barra tras reiniciar Explorer; cierre del panel central al hacer clic fuera; atajo de emergencia `Ctrl+Alt+Shift+T` que cierra VexaDesk.
+- ⚠/NO PROBADO: botón Bandeja (la barra nativa está auto-oculta en esta PC: no se observó cambio visible); pantalla completa oculta isla; monitor secundario; OAuth real de Google; evento `[estimado]` por CPU; instalador.
+- Arreglos de esta prueba: íconos reales (`IShellItemImageFactory` con IID correcto), Apps Paths de registro para `chrome.exe`, `vexadesk.exe` en `IgnoredProcesses`, `context.changed` a VexaDesk sin celulares, acento del modo en la barra.

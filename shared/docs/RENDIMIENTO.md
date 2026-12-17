@@ -85,3 +85,16 @@ celular conectado.
 - Telemetría: sigue pausándose si nadie mira y `view:false` en v2 evita enviar frames a PCs que no son la activa.
 - App: los sockets se cierran a los 60 s en segundo plano y se reabren al volver.
 - Pendiente de medir en hardware real: latencia p50/p95 por transporte (LAN vs USB) y consumo de RAM del APK. No se publican cifras sin medirlas.
+
+## VexaDesk (D0–D3, 2026-12-17)
+
+Medición real del 17/12/2026 en Windows 11, 1366×768, 12 hilos lógicos, compilación **Debug**:
+
+| Proceso / condición | Private Working Set | CPU |
+|---|---:|---:|
+| `VexaDesk.exe` con buscador, isla y barra abiertos y 1 ventana conectada (promedio de 10 s) | **79,4 MB** | **0,12 %** (de todos los núcleos) |
+| `VexaStudio.exe` (Core de pruebas en la misma corrida) | **49,3 MB** | no medida en esta corrida |
+
+- Por debajo del límite de 120 MB de Private Working Set; no hace falta abrir `RUST-EVALUACION.md` por esta medición.
+- **No medido todavía**: `VexaDesk.exe` en reposo con las tres ventanas cerradas, tiempo atajo → buscador visible y tiempo de búsqueda con el índice completo. No hay cifras publicadas de esos casos.
+- La cifra de 79,4 MB es de compilación Debug (no optimizada); la versión Release puede variar.

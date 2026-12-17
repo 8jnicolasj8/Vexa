@@ -1,5 +1,25 @@
 # Decisiones de implementación
 
+## 2026-12-17 — Parte B y VexaDesk (D0–D3)
+
+### Config v5 sin romper la v4
+`AppConfig.Desk` se agrega con valores por defecto; las configs v4 suben a v5 en la migración existente y se escribe `config.bak.json` antes. `Board.taskbarApps` y `Mode.taskbarApps` son opcionales (null = heredar). Los tokens de escritorio y de Google nunca van a `config.json`: `desk.token` y `calendar.tokens` usan DPAPI y el token además ACL del usuario actual.
+
+### VexaDesk recibe el token por variable de entorno
+El Core lanza `VexaDesk.exe` con `VEXA_DESK_TOKEN` en el entorno; VexaDesk no guarda secretos ni los escribe en disco. También acepta `--token` para pruebas manuales. El WebSocket `/desk` valida `Authorization: Bearer` o `?token=`.
+
+### VexaDesk sin XAML de diseño
+El proyecto WPF construye las ventanas en C# y solo carga el `ResourceDictionary` generado (`Theme/VexaTheme.xaml`, copiado desde `shared/design/generated` en compilación). Así los tokens siguen saliendo de `shared/design/tokens.json` sin duplicar colores.
+
+### Radios Wi-Fi/Bluetooth con acceso directo de respaldo
+El binario WPF no referencia la proyección WinRT de `Windows.Devices.Radios`; el botón central abre los ajustes del sistema (`ms-settings:network-wifi`, `ms-settings:bluetooth`) con una nota visible, como permite la etapa D3 cuando la API no está disponible. La mezcladora usa `audio.set` del Core (volumen maestro, silenciar por app, cambiar salida).
+
+### Calendario en el Core
+OAuth 2.0 + PKCE con redirección `http://127.0.0.1:47803/callback` y el Client ID del usuario. Si el refresh falla con `invalid_grant`, el estado pasa a `reauth` y Studio/VexaDesk muestran «Reconectar». No se probó con una cuenta real en esta sesión.
+
+### Landing (03) queda pendiente de la puerta P6
+La landing existente compila, pero no hay capturas reales del usuario ni `marketing/features.json` ampliado con funciones ✅ nuevas; no se publicó en Netlify ni se migraron rutas a `/es/` y `/en/` porque eso cambiaría URLs ya publicadas sin las capturas pedidas por el contrato.
+
 ## 2026-12-17 — Migración al monorepo Vexa (Puerta P1, Parte A)
 
 ### La raíz del repositorio sube a `Vexa/`
@@ -305,3 +325,17 @@ control se libera `CoreWebView2` y el entorno nativo se cierra con él; el
 - **Vectores compartidos**: en vez de un proyecto xUnit nuevo, la verificación C# vive en `--verify-v2` y se ejecuta con el mismo JSON que usa Jest.
 - **USB Modo B (tethering) queda para 0.3.1**: el Modo A por ADB cubre el caso principal y no requiere activar el anclaje cada vez. El modo B necesita reglas de firewall por subred del adaptador RNDIS y pruebas en hardware variado.
 - **El APK no se compiló en este entorno**: no hay Android SDK ni JDK 17 acá. El código, el workflow y la documentación quedan listos; el primer APK firmado sale del workflow `release-android` o de `shared/docs/ANDROID.md`.
+
+## Landing etapa 03 (2026-12-17)
+
+- **Se mantienen `/` y `/en/`**: no se migra a `/es/` para no romper enlaces publicados; el pedido de rutas queda pendiente de decisión del usuario.
+- **Capturas reales rotuladas**: las capturas de Vexa Studio y VexaDesk llevan «Captura real»; las pantallas de celular siguen como maqueta rotulada «Vista de diseño» porque no había celular conectado. No se simulan capturas reales con maquetas ni IA.
+- **VexaDesk se presenta como «en pruebas de hardware»** y no como función publicada: no entra en `features.json` ni en las descargas.
+- **Rendimiento en la landing**: solo cifras medidas (Core en reposo 8,8/16,4 MB; VexaDesk Debug 79,4 MB y 0,12 % de CPU). Lo no medido se declara pendiente.
+
+## VexaDesk: radios y reinicio de Explorer (2026-12-17)
+
+- **Wi-Fi y Bluetooth con `Windows.Devices.Radios`**: los botones del panel central leen el estado del radio y lo encienden o apagan con `SetStateAsync`. Si el sistema niega el cambio (equipo administrado, modo avión o sin radio), se abren los ajustes de Windows como respaldo. No se agregó ninguna dependencia: la API viene con el SDK de Windows del proyecto.
+- **`TaskbarCreated`**: la ventana de la barra escucha el mensaje que Explorer emite al recrear la barra nativa, vuelve a registrar el AppBar y oculta la barra nueva. No se probó reiniciando Explorer en esta sesión.
+- **Restauración de la barra**: el JSON de recuperación se lee con las mismas opciones camelCase en Core y VexaDesk, y solo se vuelve a mostrar la nativa si estaba visible antes de ocultarla.
+- **WebSocket `/desk`**: el estado inicial, los `ack` y las difusiones comparten el candado de `DeskService.SendTo`; antes podían escribir a la vez sobre el mismo socket.

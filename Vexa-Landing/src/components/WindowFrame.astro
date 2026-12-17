@@ -1,0 +1,25 @@
+---
+interface Props {
+  title?: string;
+  label?: string;
+  class?: string;
+}
+const { title = 'Vexa', label, class: className = '' } = Astro.props;
+---
+
+<figure class={`overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] ${className}`}>
+  <div class="flex items-center gap-2 border-b border-line/80 bg-surface/70 px-4 py-2.5">
+    <span class="h-2.5 w-2.5 rounded-full bg-danger/70" aria-hidden="true"></span>
+    <span class="h-2.5 w-2.5 rounded-full bg-warn/70" aria-hidden="true"></span>
+    <span class="h-2.5 w-2.5 rounded-full bg-ok/70" aria-hidden="true"></span>
+    <span class="ml-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{title}</span>
+    {label && (
+      <span class="ml-auto rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-accent">
+        {label}
+      </span>
+    )}
+  </div>
+  <div class="bg-bg">
+    <slot />
+  </div>
+</figure>

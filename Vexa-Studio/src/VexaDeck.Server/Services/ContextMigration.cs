@@ -81,7 +81,7 @@ internal static class ContextMigration
 
         return new(config with
         {
-            Version = Version,
+            Version = Math.Max(config.Version, Version),
             AppMap = rules,
             Boards = boards,
             Modes = modes

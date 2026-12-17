@@ -83,6 +83,10 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
     private readonly HostIdentityService _identity;
     private readonly AdbService _adb;
     private readonly SpotifyAuthService _spotify;
+    private readonly DeskTokenService _deskTokens;
+    private readonly DeskService _desk;
+    private readonly DeskSupervisor _deskSupervisor;
+    private readonly CalendarService _calendar;
     private readonly ConcurrentDictionary<string, ClientSession> _sessions = new();
     private readonly ConcurrentDictionary<string, (long Window, int Count)> _identRate = new();
     private MdnsAdvertiser? _mdns;
@@ -93,12 +97,19 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
     private Task? _audioSessionsLoop;
     private volatile string _foregroundTitle = "";
     private readonly Dictionary<string, (DateTimeOffset Since, DateTimeOffset? LastFired)> _alertState = new();
+    private readonly int _httpPort;
+    private readonly int _httpsPort;
+    private readonly int _studioPort;
 
-    public LocalServer(string dataDir)
+    public LocalServer(string dataDir, int? httpPort = null, int? httpsPort = null, int? studioPort = null)
     {
         _dataDir = dataDir;
         _schemas = new ActionSchemaService();
         _config = new ConfigService(dataDir, _schemas);
+        var serverConfig = _config.Read().Server;
+        _httpPort = httpPort ?? serverConfig.HttpPort;
+        _httpsPort = httpsPort ?? serverConfig.HttpsPort;
+        _studioPort = studioPort ?? 47802;
         _pairing = new PairingService(_config);
         _certificates = new CertificateService(dataDir);
         _telemetry = new TelemetryService();
@@ -117,6 +128,12 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
         _identity.Ensure();
         _adb = new AdbService(_config, dataDir);
         _spotify = new SpotifyAuthService(dataDir);
+        _deskTokens = new DeskTokenService(dataDir);
+        _deskTokens.EnsureToken();
+        _desk = new DeskService(_deskTokens);
+        _deskSupervisor = new DeskSupervisor(dataDir, _config, _deskTokens);
+        _calendar = new CalendarService(dataDir);
+        _calendar.StateChanged += _ => BroadcastCalendarState();
 
         _audio.StateChanged += (key, value) =>
         {
@@ -127,6 +144,7 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
                 d = new { key, value }
             });
             Broadcast(payload);
+            _desk.BroadcastEvent("state.update", new { key, value });
         };
 
         _context.ContextChanged += OnContextChanged;
@@ -146,7 +164,11 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
             }
 
             // One atomic push per device happens inside the context service.
+            var hadDevices = _context.AttachedDevices.Count > 0;
+            var previousProcess = _context.Process;
             _context.OnForeground(foreground.Process, foreground.WindowClass, foreground.Corr);
+            // VexaDesk also needs context changes when no phone is connected.
+            if (!hadDevices && !string.Equals(previousProcess, _context.Process, StringComparison.OrdinalIgnoreCase)) BroadcastDeskContext();
 
             // The "app activa" widget also needs the process and window caption.
             foreach (var session in _sessions.Values)
@@ -207,6 +229,7 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
                 }
             };
             BroadcastActive(JsonSerializer.SerializeToUtf8Bytes(legacy, ConfigService.JsonOptions));
+            _desk.BroadcastEvent("media.state", media);
         };
 
         AppLog.Init(dataDir);
@@ -341,6 +364,327 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
                 }, ConfigService.JsonOptions), OutboundKind.Control, "mode.changed", snapshot.Corr);
             }
         }
+
+        BroadcastDeskContext(snapshot);
+    }
+
+    // --- VexaDesk: local API (127.0.0.1:47802), WS /desk with desktop token ---
+    private IReadOnlyList<CalendarEventInfo> _calendarEvents = [];
+
+    private object DeskContextPayload(ContextSnapshot? snapshot = null)
+    {
+        var cfg = _config.Read();
+        var process = snapshot?.Process ?? _context.Process;
+        var boardId = snapshot?.BoardId;
+        var modeId = snapshot?.ModeId;
+        if (string.IsNullOrEmpty(boardId))
+        {
+            var rule = (cfg.AppMap ?? []).FirstOrDefault(entry => entry.Processes.Any(p => string.Equals(p, process ?? "", StringComparison.OrdinalIgnoreCase)));
+            boardId = rule?.BoardId ?? cfg.DefaultBoardId;
+        }
+        var board = cfg.Boards.FirstOrDefault(item => item.Id == boardId);
+        modeId ??= board?.ModeId ?? cfg.DefaultModeId;
+        var mode = cfg.Modes.FirstOrDefault(item => item.Id == modeId);
+        var taskbarApps = board?.TaskbarApps is { Count: > 0 } ? board.TaskbarApps
+            : mode?.TaskbarApps is { Count: > 0 } ? mode.TaskbarApps
+            : cfg.Desk.Taskbar.DefaultApps ?? [];
+        return new
+        {
+            boardId = boardId ?? "",
+            modeId = modeId ?? "",
+            process = process ?? "",
+            reason = snapshot?.Reason ?? "auto",
+            pinned = snapshot?.Pinned ?? false,
+            accent = mode?.Accent ?? "#FF7A3D",
+            boardName = board?.Name ?? "",
+            modeName = mode?.Name ?? "",
+            taskbarApps,
+            desk = cfg.Desk
+        };
+    }
+
+    private void BroadcastDeskContext(ContextSnapshot? snapshot = null) =>
+        _desk.BroadcastEvent("context.changed", DeskContextPayload(snapshot));
+
+    private bool AuthorizeDesk(HttpContext context)
+    {
+        string? token = null;
+        var authorization = context.Request.Headers.Authorization.FirstOrDefault();
+        if (authorization is not null && authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            token = authorization[7..];
+        if (string.IsNullOrWhiteSpace(token)) token = context.Request.Query["token"].FirstOrDefault();
+        return _deskTokens.Verify(token);
+    }
+
+    private void BroadcastCalendarState()
+    {
+        var status = _calendar.GetStatus(_config.Read().Desk.Calendar.ClientId);
+        _desk.BroadcastEvent("calendar.state", _calendar.BuildStatePayload(_config.Read().Desk.Calendar.ClientId, _calendarEvents));
+        var cfg = _config.Read();
+        if (cfg.Desk.Calendar.Connected != status.Connected)
+        {
+            _config.Save(cfg with { Desk = cfg.Desk with { Calendar = cfg.Desk.Calendar with { Connected = status.Connected } } });
+        }
+    }
+
+    private async Task RefreshCalendarAsync()
+    {
+        try
+        {
+            var clientId = _config.Read().Desk.Calendar.ClientId;
+            _calendarEvents = await _calendar.ListEventsAsync(clientId, _stop.Token);
+            BroadcastCalendarState();
+        }
+        catch (Exception ex) { AppLog.Warn($"Calendario: {ex.Message}"); }
+    }
+
+    private void MapDeskEndpoints()
+    {
+        _app!.Map("/desk", HandleDeskWebSocketAsync);
+
+        _app.MapGet("/api/desk/config", (HttpContext context) =>
+        {
+            if (!AuthorizeDesk(context)) return Results.Unauthorized();
+            var cfg = _config.Read();
+            return Results.Json(new { ok = true, config = cfg with { Devices = [] }, context = DeskContextPayload() }, ConfigService.JsonOptions);
+        });
+        _app.MapGet("/api/desk/windows", (HttpContext context) =>
+        {
+            if (!AuthorizeDesk(context)) return Results.Unauthorized();
+            var windows = WindowService.List(path => _iconService.GetIconUrl(path)?.Url);
+            return Results.Json(new { ok = true, windows });
+        });
+        _app.MapGet("/api/desk/apps", (HttpContext context) =>
+        {
+            if (!AuthorizeDesk(context)) return Results.Unauthorized();
+            var apps = _apps.GetInstalled().Select(app => new
+            {
+                app.Name,
+                app.Launch,
+                app.Source,
+                app.Aumid,
+                icon = _iconService.GetIconUrl(app.Launch)?.Url
+            }).ToList();
+            return Results.Json(new { ok = true, apps });
+        });
+        _app.MapPost("/api/desk/notify", async (HttpContext context) =>
+        {
+            if (!AuthorizeDesk(context)) return Results.Unauthorized();
+            try
+            {
+                var request = await JsonSerializer.DeserializeAsync<DeskNotifyRequest>(context.Request.Body, ConfigService.JsonOptions);
+                if (request is null) return Results.BadRequest();
+                var evt = PublishAgentEvent(request.Tool, request.Status, request.Title, request.Message, request.Estimated);
+                return Results.Json(new { ok = true, evt }, ConfigService.JsonOptions);
+            }
+            catch (JsonException) { return Results.BadRequest(); }
+        });
+
+        // Studio administration for VexaDesk
+        _app.MapGet("/api/admin/desk", () => Results.Json(new
+        {
+            installed = _deskSupervisor.IsInstalled,
+            exePath = DeskSupervisor.ExePath,
+            running = _deskSupervisor.IsRunning,
+            pid = _deskSupervisor.Pid,
+            enabled = _config.Read().Desk.Enabled,
+            hotkey = _config.Read().Desk.Launcher.Hotkey,
+            clients = _desk.ClientCount,
+            lastConnection = _deskTokens.LastConnectedAt,
+            lastError = _deskSupervisor.LastError,
+            calendar = _calendar.GetStatus(_config.Read().Desk.Calendar.ClientId)
+        }));
+        _app.MapPost("/api/admin/desk/start", () => Results.Json(new { ok = _deskSupervisor.Start(), running = _deskSupervisor.IsRunning, error = _deskSupervisor.LastError }));
+        _app.MapPost("/api/admin/desk/stop", () => { _deskSupervisor.Stop(); return Results.Json(new { ok = true, running = false }); });
+        _app.MapPost("/api/admin/desk/restart", () => { _deskSupervisor.Restart(); return Results.Json(new { ok = true, running = _deskSupervisor.IsRunning, error = _deskSupervisor.LastError }); });
+        _app.MapPost("/api/admin/desk/token/rotate", () =>
+        {
+            var token = _deskTokens.Rotate();
+            _desk.DisconnectAll();
+            return Results.Json(new { ok = true, tokenPreview = token[..6] + "…" });
+        });
+        _app.MapPost("/api/admin/desk/test-notify", () =>
+        {
+            var evt = PublishAgentEvent("studio", "done", "Prueba de aviso", "Aviso de prueba desde Studio", false);
+            return Results.Json(new { ok = true, evt }, ConfigService.JsonOptions);
+        });
+        _app.MapPost("/api/admin/desk/calendar/connect", async (HttpContext context) =>
+        {
+            try
+            {
+                var request = await JsonSerializer.DeserializeAsync<DeskCalendarRequest>(context.Request.Body, ConfigService.JsonOptions);
+                var clientId = (request?.ClientId ?? "").Trim();
+                if (clientId.Length == 0) return Results.BadRequest(new { ok = false, error = "Falta el Client ID de Google." });
+                var cfg = _config.Read();
+                _config.Save(cfg with { Desk = cfg.Desk with { Calendar = cfg.Desk.Calendar with { ClientId = clientId, Connected = false } } });
+                var clientIdCopy = clientId;
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await _calendar.ConnectAsync(clientIdCopy, _stop.Token);
+                        await RefreshCalendarAsync();
+                    }
+                    catch (Exception ex) { AppLog.Warn($"Calendario: {ex.Message}"); }
+                });
+                return Results.Json(new { ok = true, started = true });
+            }
+            catch (JsonException) { return Results.BadRequest(); }
+        });
+        _app.MapPost("/api/admin/desk/calendar/disconnect", () =>
+        {
+            _calendar.Disconnect();
+            _calendarEvents = [];
+            var cfg = _config.Read();
+            _config.Save(cfg with { Desk = cfg.Desk with { Calendar = cfg.Desk.Calendar with { Connected = false } } });
+            BroadcastCalendarState();
+            return Results.Json(new { ok = true });
+        });
+        _app.MapPost("/api/admin/desk/calendar/refresh", () => { _ = Task.Run(() => RefreshCalendarAsync()); return Results.Json(new { ok = true }); });
+    }
+
+    private DeskAgentEvent PublishAgentEvent(string? tool, string? status, string? title, string? message, bool estimated)
+    {
+        var normalizedStatus = (status ?? "info").ToLowerInvariant();
+        if (normalizedStatus is not ("done" or "error" or "waiting" or "info")) normalizedStatus = "info";
+        var evt = new DeskAgentEvent(
+            string.IsNullOrWhiteSpace(tool) ? "generic" : tool.Trim()[..Math.Min(tool.Trim().Length, 40)],
+            normalizedStatus,
+            string.IsNullOrWhiteSpace(title) ? "" : title.Trim()[..Math.Min(title.Trim().Length, 120)],
+            string.IsNullOrWhiteSpace(message) ? "" : message.Trim()[..Math.Min(message.Trim().Length, 300)],
+            estimated,
+            DateTimeOffset.UtcNow);
+        _desk.AddAgentEvent(evt);
+        _desk.BroadcastEvent("agent.event", evt);
+        return evt;
+    }
+
+    private async Task HandleDeskWebSocketAsync(HttpContext context)
+    {
+        if (!context.WebSockets.IsWebSocketRequest) { context.Response.StatusCode = 400; return; }
+        if (!AuthorizeDesk(context)) { context.Response.StatusCode = 401; return; }
+        using var socket = await context.WebSockets.AcceptWebSocketAsync();
+        var clientId = _desk.AddClient(socket);
+        try
+        {
+            var cfg = _config.Read();
+            await _desk.SendTo(clientId, JsonSerializer.Serialize(new { v = 1, t = "config.updated", d = new { config = cfg with { Devices = [] }, configRevision = cfg.Revision } }, ConfigService.JsonOptions), context.RequestAborted);
+            await _desk.SendTo(clientId, JsonSerializer.Serialize(new { v = 1, t = "context.changed", d = DeskContextPayload() }, ConfigService.JsonOptions), context.RequestAborted);
+            await _desk.SendTo(clientId, JsonSerializer.Serialize(new { v = 1, t = "media.state", d = _nowPlaying.CurrentState }, ConfigService.JsonOptions), context.RequestAborted);
+            await _desk.SendTo(clientId, JsonSerializer.Serialize(new { v = 1, t = "calendar.state", d = _calendar.BuildStatePayload(cfg.Desk.Calendar.ClientId, _calendarEvents) }, ConfigService.JsonOptions), context.RequestAborted);
+
+            var buffer = new byte[32 * 1024];
+            while (socket.State == System.Net.WebSockets.WebSocketState.Open && !context.RequestAborted.IsCancellationRequested)
+            {
+                using var message = new MemoryStream();
+                System.Net.WebSockets.WebSocketReceiveResult result;
+                do
+                {
+                    result = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), context.RequestAborted);
+                    if (result.MessageType == System.Net.WebSockets.WebSocketMessageType.Close) break;
+                    message.Write(buffer, 0, result.Count);
+                    if (message.Length > 256 * 1024) break;
+                } while (!result.EndOfMessage);
+                if (result.MessageType == System.Net.WebSockets.WebSocketMessageType.Close) break;
+                var text = Encoding.UTF8.GetString(message.ToArray());
+                try
+                {
+                    using var doc = JsonDocument.Parse(text);
+                    var root = doc.RootElement;
+                    var type = root.TryGetProperty("t", out var tEl) ? tEl.GetString() ?? "" : "";
+                    root.TryGetProperty("d", out var data);
+                    string? error = null;
+                    var ok = await HandleDeskCommandAsync(type, data, context.RequestAborted, e => error = e);
+                    if (root.TryGetProperty("id", out var idEl))
+                    {
+                        var reply = JsonSerializer.Serialize(new { v = 1, t = "ack", d = new { id = idEl.GetString(), ok, error } }, ConfigService.JsonOptions);
+                        await _desk.SendTo(clientId, reply, context.RequestAborted);
+                    }
+                }
+                catch (JsonException) { }
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (System.Net.WebSockets.WebSocketException) { }
+        finally { _desk.RemoveClient(clientId); }
+    }
+
+    private async Task<bool> HandleDeskCommandAsync(string type, JsonElement data, CancellationToken token, Action<string> fail)
+    {
+        switch (type)
+        {
+            case "media.cmd":
+            {
+                var cmd = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("cmd", out var c) ? c.GetString() ?? "" : "";
+                double? value = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("value", out var v) && v.TryGetDouble(out var parsed) ? parsed : null;
+                if (string.IsNullOrWhiteSpace(cmd)) return false;
+                return await _nowPlaying.ExecuteAsync(cmd, value);
+            }
+            case "audio.set":
+            {
+                if (data.ValueKind != JsonValueKind.Object) return false;
+                var cmd = data.TryGetProperty("cmd", out var c) ? c.GetString() ?? "" : "";
+                var value = data.TryGetProperty("value", out var v) && v.TryGetDouble(out var parsed) ? parsed : 0;
+                var process = data.TryGetProperty("process", out var p) ? p.GetString() ?? "" : "";
+                switch (cmd)
+                {
+                    case "master.volume": _audio.SetMasterVolume((float)Math.Clamp(value, 0, 100)); return true;
+                    case "master.mute": _audio.ToggleMasterMute(); return true;
+                    case "app.volume": if (string.IsNullOrWhiteSpace(process)) return false; _audio.SetAppVolume(process, (float)Math.Clamp(value, 0, 100)); return true;
+                    case "app.mute": _audio.SetAppMute(process, data.TryGetProperty("muted", out var m) && m.ValueKind == JsonValueKind.True); return true;
+                    case "device.cycle": _audio.CycleDefaultPlaybackDevice(); return true;
+                    default: return false;
+                }
+            }
+            case "calendar.add":
+            {
+                try
+                {
+                    var request = JsonSerializer.Deserialize<CalendarAddRequest>(data.GetRawText(), ConfigService.JsonOptions);
+                    if (request is null) return false;
+                    var clientId = _config.Read().Desk.Calendar.ClientId;
+                    await _calendar.AddEventAsync(clientId, request, token);
+                    await RefreshCalendarAsync();
+                    return true;
+                }
+                catch (Exception ex) { fail(ex.Message); return false; }
+            }
+            case "pomodoro.start":
+            case "pomodoro.pause":
+            case "pomodoro.skip":
+            case "pomodoro.reset":
+                return true;
+            case "favorite.toggle":
+            {
+                if (data.ValueKind != JsonValueKind.Object) return false;
+                var path = data.TryGetProperty("path", out var p) ? p.GetString() ?? "" : "";
+                var aumid = data.TryGetProperty("aumid", out var a) ? a.GetString() ?? "" : "";
+                var name = data.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+                var remove = data.TryGetProperty("remove", out var r) && r.ValueKind == JsonValueKind.True;
+                var cfg = _config.Read();
+                var favorites = (cfg.Desk.Launcher.Favorites ?? []).ToList();
+                favorites.RemoveAll(fav => fav.Name.Equals(name, StringComparison.OrdinalIgnoreCase) || fav.Path.Equals(path, StringComparison.OrdinalIgnoreCase));
+                if (!remove && !string.IsNullOrWhiteSpace(name))
+                    favorites.Add(new DeskLauncherFavorite(path, aumid, name));
+                var desk = cfg.Desk with { Launcher = cfg.Desk.Launcher with { Favorites = favorites } };
+                _config.Save(cfg with { Desk = desk });
+                var saved = _config.Read();
+                BroadcastConfig(saved);
+                return true;
+            }
+            case "radio.set":
+                fail("Cambiá el radio desde el panel del sistema.");
+                return false;
+            case "config.refresh":
+            {
+                var cfg = _config.Read();
+                _desk.BroadcastEvent("config.updated", new { config = cfg with { Devices = [] }, configRevision = cfg.Revision });
+                return true;
+            }
+            default:
+                fail("Comando desconocido.");
+                return false;
+        }
     }
 
     private static object ContextPayload(ContextSnapshot snapshot) => ContextProtocol.Payload(snapshot);
@@ -457,10 +801,10 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
         });
         builder.WebHost.ConfigureKestrel(options =>
         {
-            options.ListenAnyIP(_config.Read().Server.HttpsPort, listen => listen.UseHttps(https =>
+            options.ListenAnyIP(_httpsPort, listen => listen.UseHttps(https =>
                 https.ServerCertificateSelector = (_, _) => _certificates.CurrentServerCertificate));
-            options.ListenAnyIP(_config.Read().Server.HttpPort);
-            options.ListenLocalhost(47802);
+            options.ListenAnyIP(_httpPort);
+            options.ListenLocalhost(_studioPort);
         });
         builder.Logging.ClearProviders();
         builder.Services.AddSingleton(_config);
@@ -469,11 +813,13 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
         {
             var localPort = context.Connection.LocalPort;
             var remote = context.Connection.RemoteIpAddress;
-            if (localPort == 47802 && remote is not null && !IPAddress.IsLoopback(remote)) { context.Response.StatusCode = 403; return; }
-            if (localPort == 47801 && remote is not null && !IsPrivateOrLoopback(remote)) { context.Response.StatusCode = 403; return; }
+            if (localPort == _studioPort && remote is not null && !IPAddress.IsLoopback(remote)) { context.Response.StatusCode = 403; return; }
+            if (localPort == _httpPort && remote is not null && !IsPrivateOrLoopback(remote)) { context.Response.StatusCode = 403; return; }
             if ((context.Request.Path.StartsWithSegments("/admin") ||
                  context.Request.Path.StartsWithSegments("/api/admin") ||
-                 context.Request.Path.StartsWithSegments("/studio")) && localPort != 47802)
+                 context.Request.Path.StartsWithSegments("/api/desk") ||
+                 context.Request.Path.StartsWithSegments("/desk") ||
+                 context.Request.Path.StartsWithSegments("/studio")) && localPort != _studioPort)
             {
                 context.Response.StatusCode = 403;
                 return;
@@ -1085,10 +1431,14 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
         });
         _app.Map("/ws", HandleWebSocketAsync);
         _app.Map("/ws2", HandleWebSocketV2Async);
+        MapDeskEndpoints();
         await _app.StartAsync(_stop.Token);
         _certificateWatcher = _certificates.WatchNetworkChangesAsync(_stop.Token);
         _telemetryLoop = RunTelemetryLoopAsync(_stop.Token);
         _audioSessionsLoop = RunAudioSessionsLoopAsync(_stop.Token);
+        _deskSupervisor.StartWatching();
+        if (_config.Read().Desk.Calendar.Connected && _calendar.HasTokens)
+            _ = Task.Run(() => RefreshCalendarAsync());
 
         var host = _identity.Ensure();
         _mdns = new MdnsAdvertiser(host.PcName ?? Environment.MachineName, host.ServerId, _config.Read().Server.HttpPort, NetworkInfo.GetLanAddresses());
@@ -1109,7 +1459,7 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
             try
             {
                 await Task.Delay(1000, token);
-                if (_sessions.IsEmpty) continue;
+                if (_sessions.IsEmpty && _desk.ClientCount == 0) continue;
                 var apps = _audio.GetAppSessions();
                 if (apps.Count != lastCount)
                 {
@@ -1126,6 +1476,7 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
                 if (payload == last) continue;
                 last = payload;
                 Broadcast(Encoding.UTF8.GetBytes(payload));
+                _desk.BroadcastEvent("audio.sessions", new { apps });
             }
             catch (OperationCanceledException) { break; }
             catch (Exception ex) { AppLog.Warn($"Mixer: {ex.Message}"); }
@@ -1294,13 +1645,15 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
 
     private void BroadcastAlert(string severity, string text, string? metric, double? value, string alertId, bool banner = true)
     {
+        var data = new { alertId, severity, metric, text, value, banner };
         var payload = JsonSerializer.SerializeToUtf8Bytes(new
         {
             v = 3,
             t = "alert",
-            d = new { alertId, severity, metric, text, value, banner }
+            d = data
         }, ConfigService.JsonOptions);
         Broadcast(payload);
+        _desk.BroadcastEvent("alert", data);
     }
 
     private async Task HandleWebSocketAsync(HttpContext context)
@@ -1978,6 +2331,8 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
             }, ConfigService.JsonOptions));
             SendSession(session, withIcons);
         }
+
+        _desk.BroadcastEvent("config.updated", new { config = safe, configRevision = config.Revision });
     }
 
     /// <summary>Copia la configuración reemplazando los íconos por data URLs.</summary>
@@ -2708,6 +3063,7 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
         _mdns = null;
         _stop.Cancel();
         if (_app is not null) await _app.StopAsync();
+        _deskSupervisor.Dispose();
         if (_certificateWatcher is not null) await _certificateWatcher;
         if (_telemetryLoop is not null) await _telemetryLoop;
         if (_audioSessionsLoop is not null) await _audioSessionsLoop;
@@ -2723,6 +3079,7 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
         _mdns?.Dispose();
         _mdns = null;
         _adb.Shutdown();
+        _calendar.Dispose();
         await _spotify.DisposeAsync();
         if (_app is not null) await _app.DisposeAsync();
         _nowPlaying.Dispose();
@@ -2752,4 +3109,6 @@ internal sealed record MediaSourceRequest(string? Source);
 internal sealed record ContextTraceRequest(bool? Enabled);
 internal sealed record SimulateContextRequest(string? Process);
 internal sealed record SpotifyClientIdRequest(string? ClientId);
+internal sealed record DeskNotifyRequest(string? Tool, string? Status, string? Title, string? Message, bool Estimated = false);
+internal sealed record DeskCalendarRequest(string? ClientId);
 internal sealed record SpotifyCommandRequest(string? Command);

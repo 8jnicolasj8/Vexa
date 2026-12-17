@@ -9,6 +9,7 @@ import { ModesSection } from './sections/ModesSection';
 import { DesignerSection } from './sections/DesignerSection';
 import { BoardsSection } from './sections/BoardsSection';
 import { AppsSection } from './sections/AppsSection';
+import { VexaDeskSection } from './sections/VexaDeskSection';
 import { TelemetrySection } from './sections/TelemetrySection';
 import { SystemSection } from './sections/SystemSection';
 import { PhonePreview } from './components/PhonePreview';
@@ -20,6 +21,7 @@ const nav: { id: SectionId; icon: string }[] = [
   { id: 'designer', icon: 'grid' },
   { id: 'boards', icon: 'keyboard' },
   { id: 'apps', icon: 'game' },
+  { id: 'vexadesk', icon: 'monitor' },
   { id: 'telemetry', icon: 'gauge' },
   { id: 'system', icon: 'settings' },
 ];
@@ -31,6 +33,7 @@ const navKey: Record<SectionId, string> = {
   designer: 'nav.designer',
   boards: 'nav.boards',
   apps: 'nav.apps',
+  vexadesk: 'nav.vexadesk',
   telemetry: 'nav.telemetry',
   system: 'nav.system',
 };
@@ -266,6 +269,7 @@ export function App() {
               {section === 'designer' ? <DesignerSection /> : null}
               {section === 'boards' ? <BoardsSection /> : null}
               {section === 'apps' ? <AppsSection /> : null}
+              {section === 'vexadesk' ? <VexaDeskSection /> : null}
               {section === 'telemetry' ? <TelemetrySection /> : null}
               {section === 'system' ? <SystemSection /> : null}
             </main>

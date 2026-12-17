@@ -6,6 +6,7 @@ import type {
   ContextLive,
   ContextReport,
   DeviceConfig,
+  DeskStatus,
   HealthInfo,
   HostInfo,
   Overview,
@@ -114,4 +115,20 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ enabled }),
     }),
+  deskStatus: () => request<DeskStatus>('/api/admin/desk'),
+  deskStart: () => request<{ ok: boolean; running: boolean; error?: string | null }>('/api/admin/desk/start', { method: 'POST' }),
+  deskStop: () => request<{ ok: boolean }>('/api/admin/desk/stop', { method: 'POST' }),
+  deskRestart: () => request<{ ok: boolean; running: boolean; error?: string | null }>('/api/admin/desk/restart', { method: 'POST' }),
+  deskRotateToken: () =>
+    request<{ ok: boolean; tokenPreview: string }>('/api/admin/desk/token/rotate', { method: 'POST' }),
+  deskTestNotify: () => request<{ ok: boolean }>('/api/admin/desk/test-notify', { method: 'POST' }),
+  deskCalendarConnect: (clientId: string) =>
+    request<{ ok: boolean; started?: boolean; error?: string }>('/api/admin/desk/calendar/connect', {
+      method: 'POST',
+      body: JSON.stringify({ clientId }),
+    }),
+  deskCalendarDisconnect: () =>
+    request<{ ok: boolean }>('/api/admin/desk/calendar/disconnect', { method: 'POST' }),
+  deskCalendarRefresh: () =>
+    request<{ ok: boolean }>('/api/admin/desk/calendar/refresh', { method: 'POST' }),
 };

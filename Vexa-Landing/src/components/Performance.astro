@@ -1,0 +1,66 @@
+---
+import { type Lang } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+
+const data = {
+  es: {
+    eyebrow: 'Rendimiento',
+    title: 'Cifras medidas, no promesas',
+    lead: 'Lo que da el software en esta máquina de pruebas (Windows 11, 12 hilos lógicos, 1366×768). Cuando algo no se midió, se dice.',
+    headers: ['Componente', 'Memoria privada', 'CPU', 'Condición'],
+    rows: [
+      ['Núcleo de VexaDeck (Core)', '8,8 MB', '—', 'En reposo, sin ventana de Studio (v2, medido antes)'],
+      ['Núcleo de VexaDeck (Core)', '16,4 MB', '—', 'En reposo, con un celular conectado (v2)'],
+      ['VexaDesk.exe (compilación Debug)', '79,4 MB', '0,12 %', '3 ventanas abiertas, 1 conectada, promedio de 10 s'],
+    ],
+    pending: 'Pendiente de medir: tiempo de atajo a buscador visible, tiempo de búsqueda y VexaDesk en reposo con las ventanas cerradas. No hay cifras publicadas de esos casos.',
+    note: 'El núcleo se midió en la versión v2; VexaDesk se midió el 17/12/2026 con su compilación de depuración (Debug), que no es la versión optimizada.',
+  },
+  en: {
+    eyebrow: 'Performance',
+    title: 'Measured numbers, not promises',
+    lead: 'What the software does on this test machine (Windows 11, 12 logical threads, 1366×768). When something was not measured, we say so.',
+    headers: ['Component', 'Private memory', 'CPU', 'Condition'],
+    rows: [
+      ['VexaDeck Core', '8.8 MB', '—', 'Idle, Studio window closed (v2, measured earlier)'],
+      ['VexaDeck Core', '16.4 MB', '—', 'Idle, one phone connected (v2)'],
+      ['VexaDesk.exe (Debug build)', '79.4 MB', '0.12%', '3 windows open, 1 connected, 10 s average'],
+    ],
+    pending: 'Still to measure: hotkey-to-launcher-visible time, search time and VexaDesk idle with windows closed. No figures are published for those cases.',
+    note: 'The core was measured on v2; VexaDesk was measured on 2026-12-17 with its Debug build, which is not the optimized release build.',
+  },
+} as const;
+
+const s = data[lang];
+---
+
+<section id="rendimiento" class="mx-auto max-w-6xl scroll-mt-24 px-5 py-20">
+  <span class="rule" aria-hidden="true"></span>
+  <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">{s.eyebrow}</p>
+  <h2 class="mt-3 text-3xl font-semibold tracking-[-0.03em] sm:text-[2.6rem]">{s.title}</h2>
+  <p class="mt-3 max-w-2xl text-ink2">{s.lead}</p>
+
+  <div class="mt-8 overflow-x-auto rounded-card border border-line bg-panel/50">
+    <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+      <thead>
+        <tr class="border-b border-line/80 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+          {s.headers.map((header) => <th scope="col" class="px-5 py-3 font-medium">{header}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {s.rows.map((row) => (
+          <tr class="border-b border-line/50 last:border-0">
+            <th scope="row" class="px-5 py-3.5 font-medium text-ink">{row[0]}</th>
+            <td class="px-5 py-3.5 font-mono text-ink2">{row[1]}</td>
+            <td class="px-5 py-3.5 font-mono text-ink2">{row[2]}</td>
+            <td class="px-5 py-3.5 text-ink2">{row[3]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="mt-5 max-w-3xl border-l-2 border-warn/60 pl-4 text-sm leading-relaxed text-ink2">{s.pending}</p>
+  <p class="mt-3 max-w-3xl text-xs leading-relaxed text-muted">{s.note}</p>
+</section>

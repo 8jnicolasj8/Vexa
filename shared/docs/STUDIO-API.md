@@ -65,3 +65,38 @@ cuerpo los omite. Cada escritura:
 
 Studio debe hacer *debounce* de 300 ms en el diseñador de Home y enviar el
 `AppConfig` completo (no parches parciales).
+
+## VexaDesk (config v5)
+
+`AppConfig.desk` guarda `enabled`, `launcher`, `island`, `pomodoro`, `agents`,
+`calendar` y `taskbar`. `Board.taskbarApps` y `Mode.taskbarApps` eligen las apps
+de la barra propia. Los tokens (desk y calendario) **no** están en `config.json`:
+`desk.token` y `calendar.tokens` se guardan con DPAPI y ACL del usuario.
+
+### API para VexaDesk (solo `127.0.0.1:47802`)
+
+Todas exigen `Authorization: Bearer <desk.token>` (o `?token=` en el WebSocket).
+Sin token válido responden `401`.
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| GET | `/api/desk/config` | `{ config, context }` (sin `devices`) |
+| GET | `/api/desk/windows` | `{ windows: [{ hwnd, title, process, path, icon, isForeground }] }` |
+| GET | `/api/desk/apps` | `{ apps: [{ name, launch, source, aumid, icon }] }` |
+| POST | `/api/desk/notify` | `{ tool, status, title, message, estimated? }` → emite `agent.event` |
+| WS | `/desk` | Eventos `config.updated`, `context.changed`, `media.state`, `calendar.state`, `agent.event`, `alert`, `audio.sessions`, `state.update`; comandos `media.cmd`, `audio.set`, `calendar.add`, `favorite.toggle`, `pomodoro.*` |
+
+`VexaStudio.exe notify --tool <id> --status <done|error|waiting|info> --title "…" --message "…"`
+lee `desk.token`, hace `POST /api/desk/notify` y sale con código distinto de cero
+si el Core no corre (en silencio).
+
+### Administración de VexaDesk desde Studio
+
+| Método | Ruta | Uso |
+|---|---|---|
+| GET | `/api/admin/desk` | Estado del proceso, token, última conexión y calendario |
+| POST | `/api/admin/desk/start` · `/stop` · `/restart` | Controlar VexaDesk |
+| POST | `/api/admin/desk/token/rotate` | Rotar `desk.token` y cortar conexiones |
+| POST | `/api/admin/desk/test-notify` | Emitir un `agent.event` de prueba |
+| POST | `/api/admin/desk/calendar/connect` | `{ clientId }` → abre el flujo OAuth PKCE (loopback `47803`) |
+| POST | `/api/admin/desk/calendar/disconnect` · `/refresh` | Desconectar o refrescar eventos |

@@ -1,0 +1,102 @@
+---
+import { type Lang } from '../i18n';
+import WindowFrame from './WindowFrame.astro';
+import PhoneFrame from './PhoneFrame.astro';
+import DeckMock from './DeckMock.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+
+const data = {
+  es: {
+    eyebrow: 'El ecosistema',
+    title: 'Una app. Tres piezas que trabajan juntas.',
+    lead: 'VexaDeck convierte tu celular en botonera. Vexa Studio lo configura desde la PC. VexaDesk lleva el escritorio de Windows un paso más allá.',
+    studio: {
+      title: 'Vexa Studio',
+      body: 'La ventana de escritorio donde armás modos, pantallas, botoneras y ajustes de VexaDesk. Captura real de esta versión.',
+      tag: 'Captura real · PC',
+      alt: 'Ventana de Vexa Studio con la barra lateral, tarjetas de servidor, dispositivos, modo en edición, telemetría y acciones rápidas.',
+    },
+    deck: {
+      title: 'VexaDeck en el celular',
+      body: 'La botonera táctil que cambia según la app en primer plano. Vista de diseño de la interfaz.',
+      tag: 'Vista de diseño',
+    },
+    desk: {
+      title: 'VexaDesk',
+      body: 'Buscador rápido, isla dinámica y barra propia para Windows. En pruebas de hardware: capturas reales, sin retoques.',
+      tag: 'En pruebas · captura real',
+      alt: 'Ventana del buscador rápido de VexaDesk con resultados reales para la búsqueda chr.',
+    },
+  },
+  en: {
+    eyebrow: 'The ecosystem',
+    title: 'One app. Three pieces that work together.',
+    lead: 'VexaDeck turns your phone into a macro deck. Vexa Studio configures it from the PC. VexaDesk takes the Windows desktop one step further.',
+    studio: {
+      title: 'Vexa Studio',
+      body: 'The desktop window where you build modes, screens, decks and VexaDesk settings. Real capture from this build.',
+      tag: 'Real capture · PC',
+      alt: 'Vexa Studio window with the sidebar, server cards, devices, editing mode, telemetry and quick actions.',
+    },
+    deck: {
+      title: 'VexaDeck on your phone',
+      body: 'The touch deck that switches with the app in focus. Interface design view.',
+      tag: 'Design view',
+    },
+    desk: {
+      title: 'VexaDesk',
+      body: 'Quick launcher, dynamic island and custom taskbar for Windows. In hardware testing: real captures, no edits.',
+      tag: 'In testing · real capture',
+      alt: 'VexaDesk quick launcher window with real results for the query chr.',
+    },
+  },
+} as const;
+
+const s = data[lang];
+---
+
+<section id="ecosistema" class="mx-auto max-w-6xl scroll-mt-24 px-5 pb-4 pt-20">
+  <span class="rule" aria-hidden="true"></span>
+  <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">{s.eyebrow}</p>
+  <h2 class="mt-3 text-3xl font-semibold tracking-[-0.03em] sm:text-[2.6rem]">{s.title}</h2>
+  <p class="mt-3 max-w-2xl text-ink2">{s.lead}</p>
+
+  <div class="mt-10 grid gap-4 lg:grid-cols-3">
+    <article class="card flex flex-col overflow-hidden">
+      <div class="bg-bg/70 p-4">
+        <WindowFrame title="Vexa Studio" label={s.studio.tag}>
+          <img src="/captures/pc_inicio.png" alt={s.studio.alt} width="669" height="598" loading="lazy" class="h-auto w-full" />
+        </WindowFrame>
+      </div>
+      <div class="border-t border-line/70 p-5">
+        <h3 class="text-lg font-semibold tracking-[-0.01em]">{s.studio.title}</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-ink2">{s.studio.body}</p>
+      </div>
+    </article>
+
+    <article class="card flex flex-col overflow-hidden">
+      <div class="flex flex-1 items-center justify-center bg-bg/70 px-4 py-6">
+        <PhoneFrame label={s.deck.tag}>
+          <DeckMock lang={lang} view="home" />
+        </PhoneFrame>
+      </div>
+      <div class="border-t border-line/70 p-5">
+        <h3 class="text-lg font-semibold tracking-[-0.01em]">{s.deck.title}</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-ink2">{s.deck.body}</p>
+      </div>
+    </article>
+
+    <article class="card flex flex-col overflow-hidden">
+      <div class="flex flex-1 items-center justify-center bg-bg/70 p-4">
+        <WindowFrame title="VexaDesk" label={s.desk.tag} class="w-full">
+          <img src="/captures/desk_launcher_results.png" alt={s.desk.alt} width="638" height="384" loading="lazy" class="h-auto w-full" />
+        </WindowFrame>
+      </div>
+      <div class="border-t border-line/70 p-5">
+        <h3 class="text-lg font-semibold tracking-[-0.01em]">{s.desk.title}</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-ink2">{s.desk.body}</p>
+      </div>
+    </article>
+  </div>
+</section>

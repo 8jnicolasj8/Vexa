@@ -1,0 +1,121 @@
+---
+import { type Lang } from '../i18n';
+import WindowFrame from './WindowFrame.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+
+const data = {
+  es: {
+    eyebrow: 'VexaDesk · pruebas de hardware',
+    title: 'Capturas reales de VexaDesk',
+    lead: 'Tomadas el 17/12/2026 desde la compilación de pruebas en Windows 11 (pantalla de 1366×768). VexaDesk todavía no se distribuye con el instalador: estas imágenes muestran lo que funcionó en la prueba, no una promesa de producto terminado.',
+    launcher: {
+      title: 'Buscador rápido',
+      body: 'Atajo global Ctrl+Alt+Space, favoritos al abrir y búsqueda de apps de escritorio y UWP (Chrome, VS Code, Calculadora, Bloc de notas).',
+      captions: ['Búsqueda “chr”', 'Búsqueda “cod”', 'Búsqueda “calc” (UWP)'],
+    },
+    island: {
+      title: 'Isla dinámica',
+      body: 'Módulos de música, agentes de IA, pomodoro, calendario y alertas. Los avisos de agentes llegan con VexaStudio.exe notify y se apilan en la lista.',
+      captions: ['Isla expandida', 'Aviso de Claude Code', 'Aviso de error de Codex'],
+    },
+    taskbar: {
+      title: 'Barra propia',
+      body: 'Barra centrada con apps según la botonera activa, panel central con Wi-Fi, Bluetooth, mezclador por app y resumen. El acento sigue al modo (Normal en brasa, Gaming en violeta).',
+      captions: ['Panel central + barra', 'Botonera de Chrome', 'Botonera Gamer', 'Otras ventanas'],
+    },
+    note: 'Pendiente de esta etapa: capturas de la app Android (no había un celular conectado), captura de la barra de tareas nativa de Windows y videos/clips. No se reemplazan con imágenes generadas.',
+  },
+  en: {
+    eyebrow: 'VexaDesk · hardware testing',
+    title: 'Real captures from VexaDesk',
+    lead: 'Taken on 2026-12-17 from the test build on Windows 11 (1366×768 display). VexaDesk is not shipped in the installer yet: these images show what worked in the test, not a finished product promise.',
+    launcher: {
+      title: 'Quick launcher',
+      body: 'Global Ctrl+Alt+Space hotkey, favorites on open and search across desktop and UWP apps (Chrome, VS Code, Calculator, Notepad).',
+      captions: ['Query “chr”', 'Query “cod”', 'Query “calc” (UWP)'],
+    },
+    island: {
+      title: 'Dynamic island',
+      body: 'Music, AI agents, pomodoro, calendar and alerts modules. Agent notifications arrive through VexaStudio.exe notify and stack in the list.',
+      captions: ['Expanded island', 'Claude Code notice', 'Codex error notice'],
+    },
+    taskbar: {
+      title: 'Custom taskbar',
+      body: 'Centered bar with apps for the active deck, central panel with Wi-Fi, Bluetooth, per-app mixer and summary. Accent follows the mode (Normal ember, Gaming violet).',
+      captions: ['Central panel + bar', 'Chrome deck', 'Gamer deck', 'Other windows'],
+    },
+    note: 'Still pending for this stage: Android app captures (no phone was connected), native Windows taskbar capture and video clips. They are not replaced with generated images.',
+  },
+} as const;
+
+const s = data[lang];
+---
+
+<section id="vexadesk" class="scroll-mt-24 border-y border-line/60 bg-panel/40">
+  <div class="mx-auto max-w-6xl px-5 py-20">
+    <span class="rule" aria-hidden="true"></span>
+    <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">{s.eyebrow}</p>
+    <h2 class="mt-3 text-3xl font-semibold tracking-[-0.03em] sm:text-[2.6rem]">{s.title}</h2>
+    <p class="mt-3 max-w-3xl text-ink2">{s.lead}</p>
+
+    <div class="mt-10 grid gap-4 lg:grid-cols-12">
+      <article class="card overflow-hidden p-5 lg:col-span-7">
+        <h3 class="text-lg font-semibold tracking-[-0.01em]">{s.launcher.title}</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-ink2">{s.launcher.body}</p>
+        <div class="mt-5 space-y-3">
+          <WindowFrame title="VexaDesk · launcher" label={lang === 'es' ? 'Captura real' : 'Real capture'}>
+            <img src="/captures/desk_launcher_results.png" alt={s.launcher.captions[0]} width="638" height="384" loading="lazy" class="h-auto w-full" />
+          </WindowFrame>
+          <div class="grid grid-cols-2 gap-3">
+            <WindowFrame title="VexaDesk · launcher">
+              <img src="/captures/desk_launcher_code.png" alt={s.launcher.captions[1]} width="638" height="384" loading="lazy" class="h-auto w-full" />
+            </WindowFrame>
+            <WindowFrame title="VexaDesk · launcher">
+              <img src="/captures/desk_launcher_uwp.png" alt={s.launcher.captions[2]} width="638" height="292" loading="lazy" class="h-auto w-full" />
+            </WindowFrame>
+          </div>
+        </div>
+      </article>
+
+      <article class="card overflow-hidden p-5 lg:col-span-5">
+        <h3 class="text-lg font-semibold tracking-[-0.01em]">{s.island.title}</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-ink2">{s.island.body}</p>
+        <div class="mt-5 grid gap-3">
+          <img src="/captures/desk_island_expanded.png" alt={s.island.captions[0]} width="338" height="208" loading="lazy" class="h-auto w-full rounded-xl border border-line bg-bg" />
+          <div class="grid grid-cols-2 gap-3">
+            <img src="/captures/desk_island_notify.png" alt={s.island.captions[1]} width="338" height="208" loading="lazy" class="h-auto w-full rounded-xl border border-line bg-bg" />
+            <img src="/captures/desk_island_error.png" alt={s.island.captions[2]} width="338" height="208" loading="lazy" class="h-auto w-full rounded-xl border border-line bg-bg" />
+          </div>
+        </div>
+      </article>
+
+      <article class="card overflow-hidden p-5 lg:col-span-12">
+        <h3 class="text-lg font-semibold tracking-[-0.01em]">{s.taskbar.title}</h3>
+        <p class="mt-1.5 max-w-3xl text-sm leading-relaxed text-ink2">{s.taskbar.body}</p>
+        <div class="mt-5 grid gap-4 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <img src="/captures/desk_taskbar_panel.png" alt={s.taskbar.captions[0]} width="620" height="728" loading="lazy" class="mx-auto h-auto max-h-[560px] w-auto rounded-xl border border-line bg-bg" />
+            <p class="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{s.taskbar.captions[0]}</p>
+          </div>
+          <div class="grid content-start gap-3 lg:col-span-7">
+            <figure>
+              <img src="/captures/desk_taskbar_chrome.png" alt={s.taskbar.captions[1]} width="558" height="66" loading="lazy" class="h-auto w-full rounded-xl border border-line bg-bg" />
+              <figcaption class="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{s.taskbar.captions[1]}</figcaption>
+            </figure>
+            <figure>
+              <img src="/captures/desk_taskbar_gaming.png" alt={s.taskbar.captions[2]} width="558" height="66" loading="lazy" class="h-auto w-full rounded-xl border border-line bg-bg" />
+              <figcaption class="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{s.taskbar.captions[2]}</figcaption>
+            </figure>
+            <figure>
+              <img src="/captures/desk_otras_ventanas.png" alt={s.taskbar.captions[3]} width="275" height="180" loading="lazy" class="h-auto w-auto rounded-xl border border-line bg-bg" />
+              <figcaption class="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{s.taskbar.captions[3]}</figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <p class="mt-6 flex max-w-4xl gap-3 border-l-2 border-warn/60 pl-4 text-sm leading-relaxed text-muted">{s.note}</p>
+  </div>
+</section>

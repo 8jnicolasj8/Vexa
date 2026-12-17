@@ -54,6 +54,7 @@ export interface BoardConfig {
   gridPortrait?: GridConfig | null;
   match?: MatchConfig | null;
   modeId?: string | null;
+  taskbarApps?: string[] | null;
   pages: PageConfig[];
 }
 
@@ -173,6 +174,50 @@ export interface ModeConfig {
   deck: DeckConfig;
   telemetryBar: string[];
   screen: ScreenConfig;
+  taskbarApps?: string[] | null;
+}
+
+export interface DeskLauncherFavorite {
+  path: string;
+  aumid: string;
+  name: string;
+}
+
+export interface DeskConfig {
+  enabled: boolean;
+  launcher: { hotkey: string; favorites?: DeskLauncherFavorite[] | null };
+  island: {
+    modules: { media: boolean; agents: boolean; pomodoro: boolean; calendar: boolean; alerts: boolean };
+    order: string[];
+    hideInFullscreen: boolean;
+  };
+  pomodoro: { focusMin: number; breakMin: number; longBreakMin: number; cycles: number };
+  agents: {
+    known: { id: string; name: string; processes: string[] }[];
+    fallbackDetection: boolean;
+    idleSeconds: number;
+  };
+  calendar: { provider: string; clientId: string; connected: boolean };
+  taskbar: {
+    enabled: boolean;
+    showClock: boolean;
+    central: { wifi: boolean; bluetooth: boolean; mixer: boolean };
+    defaultApps: string[];
+    openEarTrumpet?: boolean;
+  };
+}
+
+export interface DeskStatus {
+  installed: boolean;
+  exePath: string;
+  running: boolean;
+  pid: number | null;
+  enabled: boolean;
+  hotkey: string;
+  clients: number;
+  lastConnection: string | null;
+  lastError: string | null;
+  calendar: { state: string; connected: boolean; clientId: string; message: string | null; lastSync: string | null };
 }
 
 export interface AlertConfig {
@@ -235,6 +280,7 @@ export interface AppConfig {
   /** Global app → board map: one process belongs to one board. */
   appMap?: AppBoardRule[] | null;
   autoSwitch?: AutoSwitchConfig;
+  desk?: DeskConfig;
 }
 
 export interface Overview {
@@ -429,6 +475,7 @@ export type SectionId =
   | 'designer'
   | 'boards'
   | 'apps'
+  | 'vexadesk'
   | 'telemetry'
   | 'system';
 

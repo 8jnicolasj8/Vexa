@@ -1,0 +1,18 @@
+---
+interface Props {
+  label?: string;
+  class?: string;
+}
+const { label, class: className = '' } = Astro.props;
+---
+
+<div class={`relative mx-auto w-full max-w-[520px] rounded-[2.2rem] border border-line bg-panel p-2.5 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.85)] ${className}`}>
+  <div class="relative overflow-hidden rounded-[1.7rem] border border-line/70 bg-bg">
+    <slot />
+  </div>
+  {label && (
+    <span class="absolute left-1/2 top-3 -translate-x-1/2 rounded-full border border-line bg-bg/90 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted backdrop-blur">
+      {label}
+    </span>
+  )}
+</div>

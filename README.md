@@ -1,6 +1,6 @@
-# VexaDeck 🎛️
+# Vexa 🎛️
 
-Botonera macro local y monitor de telemetría por LAN para Windows. Convierte cualquier celular o tablet en un Stream Deck personal con cero dependencias en la nube y privacidad absoluta.
+Monorepo de Vexa: VexaDeck (botonera macro local y telemetría por LAN para Windows con app Android nativa), Vexa Studio (Core y panel de escritorio), VexaDesk (buscador rápido, isla dinámica y barra propia para Windows, en pruebas) y la landing oficial. Cero dependencias en la nube y privacidad absoluta.
 
 ![VexaDeck](shared/docs/assets/vexadeck-logo.png)
 
@@ -17,6 +17,7 @@ Botonera macro local y monitor de telemetría por LAN para Windows. Convierte cu
 - **Portapapeles Bidireccional**: Envía y recibe texto entre el celular y la PC al instante con historial de los últimos 10 elementos en memoria.
 - **Scripts Seguros (.vbs)**: Ejecución de scripts locales con lista blanca estricta y protección contra path-traversal.
 - **Vexa Studio**: ventana de escritorio propia (proceso separado sobre WebView2) con diseñador de pantalla principal 12×6, editor de botoneras y páginas, asignación app → botonera, telemetría y alertas, dispositivos y sistema.
+- **VexaDesk (en pruebas de hardware)**: capa de escritorio WPF con buscador rápido (`Ctrl+Alt+Space`), isla dinámica (música, agentes de IA, pomodoro, calendario, alertas) y barra de tareas propia con panel de red, mezclador y resumen. Se instala como componente opcional.
 
 ### Novedades en 2.0.0
 - **App Android nativa** con Modos, widgets y barra de telemetría; reemplaza el shell Expo con WebView.
@@ -49,7 +50,7 @@ Descargá `VexaDeck-Android.apk` desde el release, aceptá "instalar apps de est
 
 ### Requisitos
 - Windows 10 (versión 2004+) o Windows 11
-- .NET 8 SDK
+- .NET 10 SDK
 - Node.js 18+ y npm
 - Inno Setup 6 (opcional, para compilar el instalador `.exe`)
 
@@ -60,7 +61,7 @@ Ejecutá el script de build integral:
 powershell -ExecutionPolicy Bypass -File Vexa-Studio/installer/build.ps1
 ```
 
-Este script compila la PWA y **Vexa Studio**, publica el servidor .NET auto-contenido y genera el portable `.zip`, el instalador `VexaDeck-Setup-2.0.0.exe` y `SHA256SUMS.txt` en `dist/`.
+Este script compila la PWA y **Vexa Studio**, publica el servidor .NET y **VexaDesk** auto-contenidos (x64) y genera el portable `.zip`, el instalador `VexaDeck-Setup-2.0.0.exe` (con VexaDesk como componente opcional), copia el APK si existe y escribe `SHA256SUMS.txt` en `dist/`. La landing se compila aparte con `cd Vexa-Landing && npm run build` (salida en `Vexa-Landing/dist`).
 
 Para la app Android hace falta JDK 17 y el Android SDK (plataforma 35):
 ```bash
@@ -85,7 +86,7 @@ Vexa/
 ├── VexaDeck/            # App Android nativa (Kotlin + Jetpack Compose)
 │   ├── legacy-pwa/      # PWA congelada (React, TypeScript, Vite, Tailwind)
 │   └── mobile/          # Shell Expo histórico (ya no se compila)
-├── VexaDesk/            # Capa de escritorio WPF (reservada para la etapa 02)
+├── VexaDesk/            # Capa de escritorio WPF (buscador, isla y barra propia; en pruebas)
 ├── Vexa-Landing/        # Sitio oficial (Astro + Tailwind)
 │   └── marketing/       # Material de lanzamiento
 └── shared/

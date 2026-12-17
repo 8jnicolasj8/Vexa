@@ -35,8 +35,21 @@ internal static class Program
             return;
         }
 
+        if (args.Contains("notify", StringComparer.OrdinalIgnoreCase))
+        {
+            Environment.ExitCode = NotifyCommand.Run(args);
+            return;
+        }
+
         var dataDir = DataDirectory.Resolve(args);
         Directory.CreateDirectory(dataDir);
+
+        if (args.Contains("--restore-taskbar", StringComparer.OrdinalIgnoreCase))
+        {
+            Environment.ExitCode = TaskbarRecovery.Restore(dataDir) ? 0 : 1;
+            return;
+        }
+
         ContextTrace.Init(dataDir, args.Contains("--trace-context", StringComparer.OrdinalIgnoreCase));
 
         if (args.Contains("--studio", StringComparer.OrdinalIgnoreCase))

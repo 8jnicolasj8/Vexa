@@ -58,6 +58,15 @@ if ($LASTEXITCODE -ne 0) { throw "Dotnet publish failed." }
 
 $publishDir = Join-Path $studioRoot "src\VexaDeck.Server\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish"
 
+# 2b. Publish VexaDesk (componente opcional del instalador). Va a VexaDesk\bin\publish
+# porque el instalador (.iss) lo toma de ahí cuando el usuario marca "VexaDesk (opcional)".
+Write-Host "`n2b. Publishing VexaDesk (Release win-x64, self-contained)..." -ForegroundColor Yellow
+$deskProj = Join-Path $repoRoot "VexaDesk\VexaDesk.csproj"
+if (Test-Path $deskProj) {
+    dotnet publish $deskProj -c Release -r win-x64 --self-contained true -o (Join-Path $repoRoot "VexaDesk\bin\publish")
+    if ($LASTEXITCODE -ne 0) { throw "VexaDesk publish failed." }
+}
+
 # El ejecutable visible pasó a llamarse VexaStudio.exe: borrar restos de builds
 # viejos (VexaDeck.*) para que el portable y el instalador no lleven los dos.
 Get-ChildItem -Path $publishDir -File -ErrorAction SilentlyContinue |

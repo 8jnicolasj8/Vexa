@@ -49,6 +49,7 @@ internal static class ContextResolver
     {
         // VexaDeck itself must never steal the phone's context.
         "vexadeck.exe",
+        "vexadesk.exe",
         "startmenuexperiencehost.exe",
         "shellexperiencehost.exe",
         "searchhost.exe",

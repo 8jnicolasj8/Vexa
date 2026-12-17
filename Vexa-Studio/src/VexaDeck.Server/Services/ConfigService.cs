@@ -620,7 +620,8 @@ internal sealed record BoardConfig(
     List<PageConfig> Pages,
     MatchConfig? Match = null,
     GridConfig? GridPortrait = null,
-    string? ModeId = null
+    string? ModeId = null,
+    List<string>? TaskbarApps = null
 );
 
 /// <summary>A widget placed on the 12×6 home canvas of a mode.</summary>
@@ -653,8 +654,31 @@ internal sealed record ModeConfig(
     HomeConfig Home,
     DeckConfig Deck,
     List<string> TelemetryBar,
-    ScreenConfig Screen
+    ScreenConfig Screen,
+    List<string>? TaskbarApps = null
 );
+
+// --- VexaDesk (config v5) -------------------------------------------------
+internal sealed record DeskLauncherFavorite(string Path = "", string Aumid = "", string Name = "");
+internal sealed record DeskLauncherConfig(string Hotkey = "Ctrl+Alt+Space", List<DeskLauncherFavorite>? Favorites = null);
+internal sealed record DeskIslandModulesConfig(bool Media = true, bool Agents = true, bool Pomodoro = true, bool Calendar = false, bool Alerts = true);
+internal sealed record DeskIslandConfig(DeskIslandModulesConfig? Modules = null, List<string>? Order = null, bool HideInFullscreen = true);
+internal sealed record DeskPomodoroConfig(int FocusMin = 25, int BreakMin = 5, int LongBreakMin = 15, int Cycles = 4);
+internal sealed record DeskAgentKnown(string Id = "", string Name = "", List<string>? Processes = null);
+internal sealed record DeskAgentsConfig(List<DeskAgentKnown>? Known = null, bool FallbackDetection = true, int IdleSeconds = 20);
+internal sealed record DeskCalendarConfig(string Provider = "google", string ClientId = "", bool Connected = false);
+internal sealed record DeskTaskbarCentralConfig(bool Wifi = true, bool Bluetooth = true, bool Mixer = true);
+internal sealed record DeskTaskbarConfig(bool Enabled = false, bool ShowClock = true, DeskTaskbarCentralConfig? Central = null, List<string>? DefaultApps = null);
+internal sealed record DeskConfig
+{
+    public bool Enabled { get; init; }
+    public DeskLauncherConfig Launcher { get; init; } = new();
+    public DeskIslandConfig Island { get; init; } = new();
+    public DeskPomodoroConfig Pomodoro { get; init; } = new();
+    public DeskAgentsConfig Agents { get; init; } = new();
+    public DeskCalendarConfig Calendar { get; init; } = new();
+    public DeskTaskbarConfig Taskbar { get; init; } = new();
+}
 
 internal sealed record MediaConfig(string Source = "auto");
 
@@ -780,4 +804,6 @@ internal sealed record AppConfig
     public AutoSwitchConfig AutoSwitch { get; init; } = new();
     /// <summary>Ids of the optional built-in profiles the user chose to remove.</summary>
     public List<string> DisabledBoards { get; init; } = [];
+    /// <summary>VexaDesk (desktop layer) settings. Tokens are stored apart with DPAPI.</summary>
+    public DeskConfig Desk { get; init; } = new();
 }

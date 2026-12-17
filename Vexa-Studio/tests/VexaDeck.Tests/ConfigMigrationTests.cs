@@ -72,7 +72,10 @@ public sealed class ConfigMigrationTests
             Assert.Equal(LegacyJson, File.ReadAllText(backupPath));
 
             var config = service.Read();
-            Assert.Equal(4, config.Version);
+            Assert.Equal(5, config.Version);
+            Assert.False(config.Desk.Enabled);
+            Assert.Equal("Ctrl+Alt+Space", config.Desk.Launcher.Hotkey);
+            Assert.True(config.Desk.Island.HideInFullscreen);
             Assert.Equal("mi-board", config.DefaultBoardId);
             Assert.Contains("spotify", config.DisabledBoards);
             var board = Assert.Single(config.Boards, item => item.Id == "mi-board");

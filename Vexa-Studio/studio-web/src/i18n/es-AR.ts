@@ -88,6 +88,7 @@ export const esAR: Record<string, string> = {
   'nav.designer': 'Pantalla principal',
   'nav.boards': 'Botoneras',
   'nav.apps': 'Apps',
+  'nav.vexadesk': 'VexaDesk',
   'nav.telemetry': 'Telemetría y alertas',
   'nav.system': 'Sistema',
   'nav.collapse': 'Colapsar barra lateral',
