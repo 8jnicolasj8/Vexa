@@ -79,10 +79,6 @@ pub fn resolve_token() -> Option<String> {
     unprotect(&content)
 }
 
-pub fn core_data_dir() -> PathBuf {
-    data_dir()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

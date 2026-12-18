@@ -14,7 +14,6 @@
     "format": "oxfmt && cd src-tauri && cargo fmt"
   },
   "dependencies": {
-    "@crabnebula/tauri-plugin-drag": "^2.1.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",

@@ -1,7 +1,6 @@
 use base64::{engine::general_purpose, Engine as _};
 use std::path::PathBuf;
 use std::sync::OnceLock;
-use tauri::Manager;
 use windows::core::Interface;
 use windows::Win32::Foundation::{HGLOBAL, HWND};
 use windows::Win32::Graphics::Imaging::{
@@ -731,23 +730,18 @@ pub fn get_now_ms() -> i64 {
 }
 
 /// Load settings.json into the in-memory cache. Call once at startup.
-pub fn init_settings_cache(app: &tauri::AppHandle) {
+pub fn init_settings_cache() {
     use crate::state::SETTINGS_CACHE;
-    use tauri::Manager;
     let cache =
         SETTINGS_CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
-    if let Some(path) = Ok::<std::path::PathBuf, String>(crate::utils::config_dir())
-        .ok()
-        .map(|p| p.join("settings.json"))
-    {
-        if let Ok(content) = std::fs::read_to_string(path) {
-            if let Ok(settings) = serde_json::from_str::<
-                std::collections::HashMap<String, serde_json::Value>,
-            >(&content)
-            {
-                if let Ok(mut cache) = cache.lock() {
-                    *cache = settings;
-                }
+    let path = crate::utils::config_dir().join("settings.json");
+    if let Ok(content) = std::fs::read_to_string(path) {
+        if let Ok(settings) = serde_json::from_str::<
+            std::collections::HashMap<String, serde_json::Value>,
+        >(&content)
+        {
+            if let Ok(mut cache) = cache.lock() {
+                *cache = settings;
             }
         }
     }
@@ -899,7 +893,7 @@ pub fn capture_hwnd_to_base64(hwnd: HWND, max_width: u32, max_height: u32) -> Op
                 DIB_RGB_COLORS,
             ) != 0
             {
-                for chunk in pixels.chunks_exact_mut(4) {
+                for chunk in pixels.as_chunks_mut::<4>().0 {
                     let b = chunk[0];
                     let r = chunk[2];
                     chunk[0] = r;

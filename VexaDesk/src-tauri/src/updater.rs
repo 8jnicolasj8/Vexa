@@ -10,8 +10,6 @@ pub struct UpdateCheckResult {
     pub available: bool,
 }
 
-pub async fn run_startup_check(_app: AppHandle) {}
-
 #[tauri::command]
 pub async fn check_for_updates(_app: AppHandle, _force: bool) -> Result<UpdateCheckResult, String> {
     Ok(UpdateCheckResult { available: false })

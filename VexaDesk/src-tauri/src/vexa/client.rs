@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use tauri::AppHandle;
 
 use crate::vexa::token;
-use crate::vexa::types::{AgentEvent, VexaContext, VexaState};
+use crate::vexa::types::{AgentEvent, VexaContext};
 use crate::vexa::{
     emit_agent, emit_alert, emit_calendar, emit_context, emit_state, VEXA_STATE, VEXA_TX,
 };
@@ -86,16 +86,17 @@ fn handle_message(app: &AppHandle, text: &str) {
 fn send_text(
     ws: &mut tungstenite::WebSocket<tungstenite::stream::MaybeTlsStream<std::net::TcpStream>>,
     text: &str,
-) -> Result<(), tungstenite::Error> {
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     ws.send(tungstenite::Message::Text(text.to_string().into()))?;
-    ws.flush()
+    ws.flush()?;
+    Ok(())
 }
 
 fn run_session(
     app: &AppHandle,
     token_value: &str,
     rx: &mpsc::Receiver<String>,
-) -> Result<(), tungstenite::Error> {
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let url = format!(
         "{CORE_WS}?token={}",
         urlencoding_encode(token_value)
@@ -138,7 +139,7 @@ fn run_session(
                     err.kind(),
                     std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
                 ) => {}
-            Err(err) => return Err(err),
+            Err(err) => return Err(err.into()),
         }
     }
 }

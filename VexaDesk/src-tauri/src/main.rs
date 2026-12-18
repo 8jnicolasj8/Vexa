@@ -219,7 +219,7 @@ fn main() {
             // Populate the settings cache before anything else: a webview can
             // invoke save_setting as soon as it loads, which happens before the
             // rest of this hook runs.
-            crate::utils::init_settings_cache(app.handle());
+            crate::utils::init_settings_cache();
             // Crash-recovery: if a previous session was force-killed while the native
             // taskbar was hidden, restore it now. Runs before the frontend re-hides it
             // (init_dock fires after a delay), so the flag must be removed first.

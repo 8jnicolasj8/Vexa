@@ -873,15 +873,11 @@ pub fn setup_audio_visualization(app_handle: AppHandle) {
                                             band_ranges.iter().enumerate()
                                         {
                                             let mut total_mag = 0.0f32;
-                                            let mut count = 0u32;
-                                            for bin in bin_start..bin_end {
-                                                if bin >= FFT_SIZE / 2 {
-                                                    break;
-                                                }
-                                                let mag = fft_input[bin].norm();
-                                                total_mag += mag;
-                                                count += 1;
+                                            let end = bin_end.min(FFT_SIZE / 2);
+                                            for value in fft_input.iter().take(end).skip(bin_start) {
+                                                total_mag += value.norm();
                                             }
+                                            let count = (end.saturating_sub(bin_start)) as u32;
                                             let avg_mag = total_mag / count.max(1) as f32;
                                             let mut scaled_mag = avg_mag;
                                             let weighting = [1.2, 1.2, 1.5, 2.8, 5.0];
@@ -1935,7 +1931,7 @@ pub fn setup_brightness_worker() {
         let locator: IWbemLocator = match CoCreateInstance(&WbemLocator, None, CLSCTX_ALL) {
             Ok(l) => l,
             Err(_) => {
-                let _ = CoUninitialize();
+                CoUninitialize();
                 return;
             }
         };
@@ -1952,7 +1948,7 @@ pub fn setup_brightness_worker() {
         ) {
             Ok(s) => s,
             Err(_) => {
-                let _ = CoUninitialize();
+                CoUninitialize();
                 return;
             }
         };
@@ -2069,7 +2065,7 @@ pub fn setup_brightness_worker() {
             // 2. Desktop external monitor via Physical Monitor API (DXVA2 DDC/CI)
             set_physical_monitors_brightness(brightness);
         }
-        let _ = CoUninitialize();
+        CoUninitialize();
     });
 }
 
@@ -3561,7 +3557,7 @@ pub unsafe extern "system" fn enum_windows_proc(hwnd: HWND, lparam: LPARAM) -> B
                     let is_browser_pwa = is_browser_host
                         && window_aumid
                             .as_deref()
-                            .map_or(false, crate::commands::is_browser_pwa_aumid);
+                            .is_some_and(crate::commands::is_browser_pwa_aumid);
 
                     let final_name = if ((is_browser_host
                         && (is_browser_pwa || window_aumid.is_none()))
