@@ -64,3 +64,28 @@ VexaDeck uses the following open source libraries and components:
 - **License**: MIT License
 - **Source**: https://github.com/pmndrs/zustand
 - **Usage**: State management for client telemetry, profiles, and actions.
+
+---
+
+# VexaDesk (fork de Bloom)
+
+VexaDesk (carpeta `VexaDesk/`) está basado en **Bloom v3.9.2**, publicado bajo
+**GPL-3.0-only** — https://github.com/little-systems/bloom
+
+- **Licencia**: GNU General Public License v3.0 (GPL-3.0-only)
+- **Uso**: base completa de VexaDesk (isla, dock/barra propia, overlay y ajustes).
+- **Cumplimiento**: `VexaDesk/LICENSE` y los avisos de copyright de los archivos
+  de Bloom se conservan intactos; `VexaDesk/UPSTREAM.md` lista los cambios.
+  Cualquier redistribución de `VexaDesk.exe` debe ir acompañada del código
+  fuente bajo GPL-3.0 (https://github.com/8jnicolasj8/Vexa).
+
+## Dependencias nuevas de VexaDesk (compatibles con GPL-3.0)
+
+| Componente | Licencia | Uso |
+| --- | --- | --- |
+| `tungstenite` 0.26 | MIT OR Apache-2.0 | Cliente WebSocket local hacia el Core (solo `127.0.0.1`). |
+| `windows` 0.61 (feature `Win32_Security_Cryptography`) | MIT OR Apache-2.0 | `CryptUnprotectData` para leer `desk.token` con DPAPI. |
+| `windows` 0.61 (feature `Win32_UI_Input_KeyboardAndMouse`, ya existente) | MIT OR Apache-2.0 | `RegisterHotKey` para `Ctrl+Alt+Shift+T`. |
+
+Las demás dependencias de VexaDesk son las mismas que las de Bloom y figuren en
+`VexaDesk/Cargo.lock` y `VexaDesk/bun.lock`.

@@ -7,6 +7,8 @@ import type { UpdateCheckResult } from "../updater";
 import { useSettingsSync } from "../hooks/useSettingsSync";
 import { reloadIfMirrorWasStale } from "../hooks/settingsMirror";
 import { hexToHsl } from "../theme";
+// Modified for Vexa (2026-12-18).
+import { vt } from "../locales";
 import type { WidgetConfig } from "./types";
 
 function saveSetting(key: string, value: string) {
@@ -20,7 +22,13 @@ function readBool(val: string | null): boolean {
 
 export function useSettings() {
 	const [autostart, setAutostart] = useState(false);
-	const [weatherEnabled, setWeatherEnabled] = useState(true);
+	// C1: weather is off by default in VexaDesk.
+	const [weatherEnabled, setWeatherEnabled] = useState(
+		() => localStorage.getItem("bloom-weather-enabled") === "true"
+	);
+	const [vexaAccentFollowMode, setVexaAccentFollowMode] = useState(
+		() => localStorage.getItem("bloom-vexa-accent-follow-mode") === "true"
+	);
 	const [calendarEnabled, setCalendarEnabled] = useState(true);
 	const [timerSoundEnabled, setTimerSoundEnabled] = useState(
 		() => localStorage.getItem("bloom-timer-sound-enabled") !== "false"
@@ -142,7 +150,8 @@ export function useSettings() {
 				if (val !== null) setter(transform(val));
 			};
 
-			apply(getVal("bloom-weather-enabled"), setWeatherEnabled, readBool);
+			apply(getVal("bloom-weather-enabled") ?? "false", setWeatherEnabled, readBool);
+			apply(getVal("bloom-vexa-accent-follow-mode") ?? "false", setVexaAccentFollowMode, readBool);
 			apply(getVal("bloom-calendar-enabled"), setCalendarEnabled, readBool);
 			apply(getVal("bloom-timer-sound-enabled"), setTimerSoundEnabled, readBool);
 			apply(getVal("bloom-music-mode-enabled"), setMusicModeEnabled, readBool);
@@ -222,6 +231,7 @@ export function useSettings() {
 		"bloom-dock-adaptive": setDockAdaptive,
 		"bloom-dock-win-number-enabled": setDockWinNumberEnabled,
 		"bloom-weather-enabled": setWeatherEnabled,
+		"bloom-vexa-accent-follow-mode": setVexaAccentFollowMode,
 		"bloom-calendar-enabled": setCalendarEnabled,
 		"bloom-timer-sound-enabled": setTimerSoundEnabled,
 		"bloom-music-mode-enabled": setMusicModeEnabled,
@@ -372,8 +382,15 @@ export function useSettings() {
 	// ── Simple boolean toggles ──
 	const toggleWeather = () => {
 		const next = !weatherEnabled;
+		if (next) window.alert(vt("weather.notice"));
 		setWeatherEnabled(next);
 		saveSetting("bloom-weather-enabled", String(next));
+	};
+
+	const toggleVexaAccentFollow = () => {
+		const next = !vexaAccentFollowMode;
+		setVexaAccentFollowMode(next);
+		saveSetting("bloom-vexa-accent-follow-mode", String(next));
 	};
 
 	const toggleCalendar = () => {
@@ -586,6 +603,15 @@ export function useSettings() {
 		saveSetting("bloom-theme-brightness", String(value));
 	};
 
+	// F7: optional "Vexa" preset (Obsidiana + Brasa). Not applied by default.
+	const applyVexaThemePreset = () => {
+		handleThemeModeChange("custom");
+		handleThemeColorChange("#FF7A3D");
+		handleOpacityChange(0.85);
+		handleSaturationChange(0.55);
+		handleBrightnessChange(0.12);
+	};
+
 	// ── City search ──
 	const selectCity = async (city: {
 		name: string;
@@ -737,6 +763,9 @@ export function useSettings() {
 		handleSaturationChange,
 		themeBrightness,
 		handleBrightnessChange,
+		vexaAccentFollowMode,
+		toggleVexaAccentFollow,
+		applyVexaThemePreset,
 
 		// Notch
 		notchMode,

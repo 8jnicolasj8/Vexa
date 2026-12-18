@@ -6,6 +6,10 @@ import "./Dock.css";
 import { initTheme } from "./theme";
 import { useSettingsSync } from "./hooks/useSettingsSync";
 import { reloadIfMirrorWasStale } from "./hooks/settingsMirror";
+// Modified for Vexa (2026-12-18).
+import { useVexa } from "./hooks/useVexa";
+import { effectiveTaskbarApps, resolveDockApps } from "./dock/boardApps";
+import { vt } from "./locales";
 
 interface AppInfo {
 	name: string;
@@ -85,6 +89,15 @@ const Dock = memo(function Dock() {
 
 	const [pinnedApps, setPinnedApps] = useState<AppInfo[]>([]);
 	const [activeApps, setActiveApps] = useState<AppInfo[]>([]);
+	// F4: dock follows the active board when Vexa Studio is connected.
+	const [vexaEnabled, setVexaEnabled] = useState(
+		() => localStorage.getItem("bloom-vexa-enabled") === "true"
+	);
+	const [vexaFollowBoard, setVexaFollowBoard] = useState(
+		() => localStorage.getItem("bloom-vexa-dock-follow-board") !== "false"
+	);
+	const [otherOpen, setOtherOpen] = useState(false);
+	const vexa = useVexa();
 	const iconsRef = useRef<Record<string, string>>({});
 	const [, setIconsTick] = useState(0);
 	const [dockMode, setDockMode] = useState(() => {
@@ -280,6 +293,8 @@ const Dock = memo(function Dock() {
 
 			const scaleVal = getVal("bloom-scale");
 			if (scaleVal !== null) setScale(parseFloat(scaleVal));
+			setVexaEnabled(getVal("bloom-vexa-enabled", "false") === "true");
+			setVexaFollowBoard(getVal("bloom-vexa-dock-follow-board", "true") !== "false");
 
 			const pinned = await invoke<AppInfo[]>("load_pinned_apps");
 			setPinnedApps(pinned.map((a) => ({ ...a, is_pinned: true })));
@@ -323,7 +338,9 @@ const Dock = memo(function Dock() {
 		"bloom-dock-icon-only": setDockIconOnly,
 		"bloom-dock-adaptive": setDockAdaptive,
 		"bloom-start-icon": setStartIcon,
-		"bloom-scale": setScale
+		"bloom-scale": setScale,
+		"bloom-vexa-enabled": setVexaEnabled,
+		"bloom-vexa-dock-follow-board": setVexaFollowBoard
 	});
 
 	useEffect(() => {
@@ -473,7 +490,10 @@ const Dock = memo(function Dock() {
 
 	const handleAppClick = async (app: AppInfo) => {
 		try {
-			if (app.path === "start") {
+			if (app.path === "__other__") {
+				setOtherOpen((v) => !v);
+				return;
+			} else if (app.path === "start") {
 				await invoke("open_app", { appName: "start" });
 			} else if (app.all_hwnds && app.all_hwnds.length > 1) {
 				// Several windows: bring the most recent forward, then cycle.
@@ -549,6 +569,7 @@ const Dock = memo(function Dock() {
 	const closeMenu = () => {
 		setContextMenu(null);
 		setActiveSubmenu(null);
+		setOtherOpen(false);
 		invoke("set_menu_open", { open: false, rect: null }).catch(() => {});
 	};
 
@@ -583,6 +604,21 @@ const Dock = memo(function Dock() {
 
 		invoke("set_menu_open", { open, rect }).catch(() => {});
 	}, [contextMenu, menuPos, showAddPopup, pinnedApps, activeApps, activeSubmenu, scale]);
+
+	const boardResult = useMemo(
+		() =>
+			resolveDockApps({
+				enabled: vexaEnabled,
+				followBoard: vexaFollowBoard,
+				taskbarApps: effectiveTaskbarApps(
+					vexa.connection === "connected" ? vexa.context : null
+				),
+				pinnedApps,
+				activeApps,
+				healthy: vexa.connection === "connected"
+			}),
+		[vexaEnabled, vexaFollowBoard, vexa.context, vexa.connection, pinnedApps, activeApps]
+	);
 
 	const dockItems = useMemo(() => {
 		const runningMap = new Map();
@@ -646,32 +682,63 @@ const Dock = memo(function Dock() {
 			return undefined;
 		};
 
+		const startEntry: AppInfo = {
+			name: "Start",
+			path: "start",
+			icon: null,
+			is_running: false,
+			is_pinned: true,
+			hwnd: undefined,
+			all_hwnds: undefined,
+			executable: undefined
+		};
+		const boardMode = boardResult.mode === "board";
 		const pinned: AppInfo[] = [
-			{
-				name: "Start",
-				path: "start",
-				icon: null,
-				is_running: false,
-				is_pinned: true,
-				hwnd: undefined,
-				all_hwnds: undefined,
-				executable: undefined
-			},
-			...pinnedApps.map((p) => {
-				const running = findRunningApp(p);
-				return { ...p, is_running: !!running, hwnd: running?.hwnd, all_hwnds: running?.all_hwnds };
-			})
+			startEntry,
+			...(boardMode
+				? boardResult.items.map((p) => ({
+						...p,
+						is_pinned: true,
+						is_running: !!p.is_running,
+						hwnd: p.hwnd,
+						all_hwnds: p.all_hwnds
+					}))
+				: pinnedApps.map((p) => {
+						const running = findRunningApp(p);
+						return {
+							...p,
+							is_running: !!running,
+							hwnd: running?.hwnd,
+							all_hwnds: running?.all_hwnds
+						};
+					}))
 		];
 
-		const unpinned = activeOrder
-			.map((id) => activeApps.find((a) => appIdentity(a.path, a.executable, a.name) === id))
-			.filter(
-				(a): a is AppInfo =>
-					!!a && !matchedRunningKeys.has(appIdentity(a.path, a.executable, a.name))
-			);
+		const unpinned = boardMode
+			? []
+			: activeOrder
+					.map((id) => activeApps.find((a) => appIdentity(a.path, a.executable, a.name) === id))
+					.filter(
+						(a): a is AppInfo =>
+							!!a && !matchedRunningKeys.has(appIdentity(a.path, a.executable, a.name))
+					);
+
+		// F4: other open windows are grouped under one "Other windows" access.
+		if (boardMode && boardResult.otherWindows.length > 0) {
+			unpinned.push({
+				name: vt("dock.otherWindows"),
+				path: "__other__",
+				icon: null,
+				is_running: true,
+				is_pinned: false,
+				hwnd: boardResult.otherWindows[0]?.hwnd,
+				all_hwnds: boardResult.otherWindows.flatMap((w) => w.all_hwnds ?? []),
+				executable: undefined
+			});
+		}
 
 		return [...pinned, ...unpinned];
-	}, [pinnedApps, activeApps, activeOrder]);
+	}, [pinnedApps, activeApps, activeOrder, boardResult]);
 
 	const startItem = useMemo(
 		() => dockItems.find((i) => i.path === "start") as AppInfo,
@@ -1227,6 +1294,37 @@ const Dock = memo(function Dock() {
 					</AnimatePresence>
 				</motion.div>
 			</div>
+
+			{otherOpen && boardResult.mode === "board" && boardResult.otherWindows.length > 0 && (
+				<div
+					className="context-menu vexa-other-menu"
+					style={{ left: 24, bottom: 96, position: "absolute", zoom: scale }}
+					onClick={(e) => e.stopPropagation()}
+				>
+					<div className="menu-item" style={{ opacity: 0.6, pointerEvents: "none" }}>
+						{vt("dock.otherWindows")}
+					</div>
+					<div className="menu-divider" />
+					{boardResult.otherWindows.map((w) => (
+						<div
+							key={itemKey(w)}
+							className="menu-item"
+							onClick={() => {
+								if (w.all_hwnds && w.all_hwnds.length > 1) {
+									invoke("focus_app_windows", { hwnds: w.all_hwnds.map(([hwnd]) => hwnd) });
+								} else if (w.hwnd) {
+									invoke("focus_window", { hwnd: w.hwnd });
+								} else {
+									invoke("open_app", { appName: w.path });
+								}
+								setOtherOpen(false);
+							}}
+						>
+							{w.name}
+						</div>
+					))}
+				</div>
+			)}
 
 			{contextMenu && (
 				<div

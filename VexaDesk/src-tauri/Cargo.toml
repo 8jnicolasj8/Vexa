@@ -1,8 +1,8 @@
 [package]
-name = "bloom"
-version = "3.9.2"
-description = ""
-authors = ["sehaz"]
+name = "vexadesk"
+version = "0.4.0"
+description = "VexaDesk - shell de escritorio de Vexa, basado en Bloom (GPL-3.0)"
+authors = ["Vexa"]
 edition = "2021"
 license = "GPL-3.0-only"
 
@@ -12,7 +12,7 @@ license = "GPL-3.0-only"
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "bloom_lib"
+name = "vexadesk_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -50,6 +50,7 @@ windows = { version = "0.61", features = [
 	"Win32_System_LibraryLoader",
 	"Win32_System_IO",
 	"Win32_Security",
+	"Win32_Security_Cryptography",
 	"Win32_System_Registry",
 	"Win32_Devices_FunctionDiscovery",
 	"Devices_Radios",
@@ -60,7 +61,7 @@ windows = { version = "0.61", features = [
 ] }
 base64 = "0.22"
 tauri-plugin-autostart = "2.5.1"
-tauri-plugin-updater = "2"
+
 window-vibrancy = "0.7.1"
 wmi = "0.14"
 tokio = { version = "1", features = ["time", "sync"] }
@@ -69,4 +70,5 @@ image = "0.25"
 tauri-plugin-drag = "2.1.1"
 tauri-plugin-dialog = "2"
 rustfft = "6"
+tungstenite = { version = "0.26", default-features = false, features = ["handshake"] }
 

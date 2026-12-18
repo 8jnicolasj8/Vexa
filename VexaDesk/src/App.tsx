@@ -22,6 +22,9 @@ import { useWeather } from "./hooks/useWeather";
 import { useSettingsSync } from "./hooks/useSettingsSync";
 import { useTrailingThrottle } from "./hooks/useTrailingThrottle";
 import { useAnnouncement } from "./hooks/useAnnouncement";
+// Modified for Vexa (2026-12-18).
+import { useVexa, vexaPomodoroEvent } from "./hooks/useVexa";
+import { VexaAgentsPanel, VexaCalendarSection, VexaAlertBanner } from "./components/VexaPanels";
 import { reloadIfMirrorWasStale } from "./hooks/settingsMirror";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import type { WidgetConfig } from "./components/StatusWidgetConfig";
@@ -775,10 +778,33 @@ function App() {
 		};
 	}, [windowLabel]);
 
-	// Settings state
+	// Settings state (Vexa: weather disabled by default, change C1)
 	const [settingsWeatherEnabled, setSettingsWeatherEnabled] = useState(
-		() => localStorage.getItem("bloom-weather-enabled") !== "false"
+		() => localStorage.getItem("bloom-weather-enabled") === "true"
 	);
+	// Vexa settings (F3-F5, F7)
+	const [settingsVexaEnabled, setSettingsVexaEnabled] = useState(
+		() => localStorage.getItem("bloom-vexa-enabled") === "true"
+	);
+	const [settingsVexaAgents, setSettingsVexaAgents] = useState(
+		() => localStorage.getItem("bloom-vexa-panel-agents") !== "false"
+	);
+	const [settingsVexaCalendarEvents, setSettingsVexaCalendarEvents] = useState(
+		() => localStorage.getItem("bloom-vexa-calendar-events") !== "false"
+	);
+	const [settingsVexaAlerts, setSettingsVexaAlerts] = useState(
+		() => localStorage.getItem("bloom-vexa-alerts") !== "false"
+	);
+	const [settingsVexaAccentFollow, setSettingsVexaAccentFollow] = useState(
+		() => localStorage.getItem("bloom-vexa-accent-follow-mode") === "true"
+	);
+	const vexa = useVexa();
+	// F3: `bloom-vexa-enabled` defaults to true when the Core token exists.
+	useEffect(() => {
+		if (vexa.connection === "connected" && localStorage.getItem("bloom-vexa-enabled") === null) {
+			setSettingsVexaEnabled(true);
+		}
+	}, [vexa.connection]);
 	const [settingsCalendarEnabled, setSettingsCalendarEnabled] = useState(
 		() => localStorage.getItem("bloom-calendar-enabled") !== "false"
 	);
@@ -834,7 +860,14 @@ function App() {
 					return fallback;
 				};
 
-				setSettingsWeatherEnabled(getVal("bloom-weather-enabled", "true") !== "false");
+				setSettingsWeatherEnabled(getVal("bloom-weather-enabled", "false") === "true");
+				setSettingsVexaEnabled(getVal("bloom-vexa-enabled", "false") === "true");
+				setSettingsVexaAgents(getVal("bloom-vexa-panel-agents", "true") !== "false");
+				setSettingsVexaCalendarEvents(getVal("bloom-vexa-calendar-events", "true") !== "false");
+				setSettingsVexaAlerts(getVal("bloom-vexa-alerts", "true") !== "false");
+				setSettingsVexaAccentFollow(
+					getVal("bloom-vexa-accent-follow-mode", "false") === "true"
+				);
 				setSettingsCalendarEnabled(getVal("bloom-calendar-enabled", "true") !== "false");
 				setSettingsTimerSoundEnabled(getVal("bloom-timer-sound-enabled", "true") !== "false");
 				setSettingsMusicModeEnabled(getVal("bloom-music-mode-enabled", "true") !== "false");
@@ -973,6 +1006,11 @@ function App() {
 	useSettingsSync(
 		{
 			"bloom-weather-enabled": setSettingsWeatherEnabled,
+			"bloom-vexa-enabled": setSettingsVexaEnabled,
+			"bloom-vexa-panel-agents": setSettingsVexaAgents,
+			"bloom-vexa-calendar-events": setSettingsVexaCalendarEvents,
+			"bloom-vexa-alerts": setSettingsVexaAlerts,
+			"bloom-vexa-accent-follow-mode": setSettingsVexaAccentFollow,
 			"bloom-calendar-enabled": setSettingsCalendarEnabled,
 			"bloom-timer-sound-enabled": setSettingsTimerSoundEnabled,
 			"bloom-music-mode-enabled": setSettingsMusicModeEnabled,
@@ -1039,10 +1077,38 @@ function App() {
 		invoke("change_notch_mode", { mode: notchMode });
 	}, [notchMode, windowLabel]);
 
-	// Bloom mode state: 'music', 'calendar', 'command-center', 'announcement', or 'status'
+	// Bloom mode state: 'music', 'calendar', 'command-center', 'announcement', 'agents' or 'status'
 	const [bloomMode, setBloomMode] = useState<
-		"music" | "calendar" | "command-center" | "announcement" | "status"
+		"music" | "calendar" | "command-center" | "announcement" | "agents" | "status"
 	>("status");
+
+	// Vexa alerts: reveal the notch and auto-dismiss non-critical alerts.
+	const vexaAlertShownRef = useRef<string | null>(null);
+	useEffect(() => {
+		const alert = settingsVexaAlerts && vexa.connection === "connected" ? vexa.alert : null;
+		if (!alert) return;
+		const key = `${alert.alertId}:${alert.text}`;
+		if (vexaAlertShownRef.current === key) return;
+		vexaAlertShownRef.current = key;
+		if (notchMode === "peek") triggerEventPeek(6000);
+		if (alert.severity !== "critical") {
+			const timer = setTimeout(() => vexa.dismissAlert(), 6000);
+			return () => clearTimeout(timer);
+		}
+	}, [vexa.alert, vexa.connection, settingsVexaAlerts, notchMode, triggerEventPeek, vexa.dismissAlert]);
+
+	// F7: optional accent colour follows the active mode.
+	useEffect(() => {
+		if (!settingsVexaAccentFollow || vexa.connection !== "connected") return;
+		const hex = vexa.context?.accent;
+		if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+		document.documentElement.style.setProperty("--bloom-accent", hex);
+		return () => {
+			document.documentElement.style.removeProperty("--bloom-accent");
+			const saved = localStorage.getItem("bloom-theme-color");
+			if (saved) document.documentElement.style.setProperty("--bloom-accent", saved);
+		};
+	}, [settingsVexaAccentFollow, vexa.connection, vexa.context?.accent]);
 
 	// Open the notch on an unseen announcement; stays open until dismissed.
 	useEffect(() => {
@@ -1082,14 +1148,16 @@ function App() {
 		// Playing: command-center → music → status → calendar (active, near command-center)
 		// Paused:  command-center → status → music → calendar (secondary, after status)
 		const musicBeforeStatus = isPlaying && mediaInfo.has_media && settingsMusicModeEnabled;
-		const modes: ("command-center" | "status" | "music" | "calendar")[] = musicBeforeStatus
-			? ["command-center", "music", "status", "calendar"]
-			: ["command-center", "status", "music", "calendar"];
+		const modes: ("command-center" | "status" | "music" | "calendar" | "agents")[] =
+			musicBeforeStatus
+				? ["command-center", "music", "status", "calendar"]
+				: ["command-center", "status", "music", "calendar"];
 		const availableModes = modes.filter((m) => {
 			if (m === "music" && (!settingsMusicModeEnabled || !mediaInfo.has_media)) return false;
 			if (m === "calendar" && !settingsCalendarEnabled) return false;
 			return true;
 		});
+		if (settingsVexaAgents) availableModes.push("agents");
 
 		// The announcement card is closed explicitly, not cycled away.
 		if (bloomMode === "announcement") return;
@@ -1267,9 +1335,13 @@ function App() {
 		if (isTimerFinished && !prevTimerFinishedRef.current) {
 			if (settingsTimerSoundEnabled) playTimerChime();
 			if (notchMode === "peek") triggerEventPeek(6000);
+			// F5: tell the Core a pomodoro phase ended (it may notify the phone).
+			if (settingsVexaEnabled) {
+				vexaPomodoroEvent("focus", Math.max(1, Math.round(lastDurationSeconds / 60)));
+			}
 		}
 		prevTimerFinishedRef.current = isTimerFinished;
-	}, [isTimerFinished, settingsTimerSoundEnabled, notchMode, triggerEventPeek]);
+	}, [isTimerFinished, settingsTimerSoundEnabled, notchMode, triggerEventPeek, settingsVexaEnabled, lastDurationSeconds]);
 
 	const lastTrackRef = useRef<string | null>(null);
 	const lastPlayingRef = useRef<boolean>(false);
@@ -1867,6 +1939,7 @@ function App() {
 	// Calculate width dynamically based on enabled features
 	const getDynamicWidth = () => {
 		if (bloomMode === "announcement" && announcement && !announcementDismissed) return 380;
+		if (bloomMode === "agents") return 380;
 		if (isCalendarMode) return 480;
 		if (bloomMode === "command-center" && isHovered) return 350;
 		if (bloomMode === "status" && isHovered) {
@@ -1899,6 +1972,7 @@ function App() {
 			return announcement.url ? 168 : 148;
 		}
 		// Sized to the calendar's week-row count plus the timer's fixed content.
+		if (bloomMode === "agents") return 300;
 		if (bloomMode === "calendar") return calendarMonthRows >= 6 ? 305 : 273;
 		if (bloomMode === "command-center") return isHovered ? 230 : 36;
 		if (bloomMode === "status") return 36;
@@ -1924,6 +1998,9 @@ function App() {
 
 	return (
 		<div className="screen" style={{ overflow: "hidden" }}>
+			{settingsVexaAlerts && vexa.connection === "connected" && vexa.alert && (
+				<VexaAlertBanner state={vexa} onDismiss={vexa.dismissAlert} />
+			)}
 			{/* Screen Corners (Top) */}
 			<AnimatePresence>
 				{isVisible && settingsCornersEnabled && (
@@ -2554,6 +2631,25 @@ function App() {
 									)}
 								</AnimatePresence>
 
+								{/* Vexa agents panel (F5) */}
+								<AnimatePresence>
+									{bloomMode === "agents" && (
+										<motion.div
+											className="vexa-panel-wrap"
+											onClick={(e) => e.stopPropagation()}
+											initial={{ opacity: 0 }}
+											animate={{ opacity: 1 }}
+											exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.1 } }}
+										>
+											<VexaAgentsPanel
+												agents={vexa.agents}
+												connection={vexa.connection}
+												onClose={() => setBloomMode("status")}
+											/>
+										</motion.div>
+									)}
+								</AnimatePresence>
+
 								{/* Command Center Panel */}
 								<AnimatePresence>
 									{bloomMode === "command-center" && (
@@ -2844,6 +2940,12 @@ function App() {
 										>
 											<div className="calendar-column">
 												<Calendar />
+												{settingsVexaCalendarEvents && (
+													<VexaCalendarSection
+														connection={vexa.connection}
+														calendar={vexa.calendar}
+													/>
+												)}
 											</div>
 
 											<div className="timer-column">

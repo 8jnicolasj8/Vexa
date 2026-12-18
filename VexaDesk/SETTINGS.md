@@ -181,3 +181,27 @@ with open(path, 'w') as f: json.dump(settings, f)
 - Changing `bloom-scale` triggers AppBar re-registration to adjust reserved screen space.
 - Settings → General → Reset to Defaults removes every `bloom-` key from `settings.json` and `localStorage` (except the `bloom-first-run` / `bloom-app-version` lifecycle sentinels), then restarts Bloom. Pinned apps (`pinned_apps.json`) and uploaded icons (`custom_icons/`) are preserved.
 - Theme changes (`bloom-theme-*`) are applied by reading all theme values from `localStorage` and calling `applyTheme()` — the theme system depends on all five theme keys being in sync.
+
+## Anexo Vexa (2026-12-18)
+
+VexaDesk conserva las claves `bloom-*` para poder mezclar cambios de Bloom. Las
+claves nuevas de Vexa usan el prefijo `bloom-vexa-` y también son texto.
+
+| Clave | Valores | Defecto | Descripción |
+| --- | --- | --- | --- |
+| `bloom-vexa-enabled` | `"true"` / `"false"` | `"true"` si hay token del Core | Activa la conexión con Vexa Studio y los paneles Vexa. |
+| `bloom-vexa-dock-follow-board` | `"true"` / `"false"` | `"true"` | El dock muestra las apps de la botonera activa (`context.taskbar.apps`). Si se apaga o se pierde la conexión, vuelve a los anclados de Bloom. `pinned_apps.json` no se modifica. |
+| `bloom-vexa-panel-agents` | `"true"` / `"false"` | `"true"` | Muestra el panel "Agentes de IA" en la isla. |
+| `bloom-vexa-calendar-events` | `"true"` / `"false"` | `"true"` | Muestra "Próximos eventos" y "Agregar evento" en el panel de calendario. |
+| `bloom-vexa-alerts` | `"true"` / `"false"` | `"true"` | Muestra las alertas del Core en la isla. Las críticas quedan hasta "Entendido". |
+| `bloom-vexa-accent-follow-mode` | `"true"` / `"false"` | `"false"` | Sigue el acento del modo activo sin pisar `bloom-theme-*`. |
+| `bloom-vexa-lang` | `"es"` / `"en"` | según el idioma del sistema | Idioma de las cadenas nuevas de Vexa. |
+
+Cambios de comportamiento respecto de Bloom:
+
+- `bloom-weather-enabled` ahora vale `"false"` por defecto (C1). Al activarlo se
+  avisa que consulta una API externa y que, sin ciudad, detecta la ubicación por IP.
+- `bloom-auto-update` y `bloom-show-update-indicator` no hacen nada: la
+  auto-actualización y los anuncios remotos están desactivados (C2).
+- La carpeta de datos es `%APPDATA%/vexadesk/`. Si existe `%APPDATA%/bloom/`, se
+  copian `settings.json` y `pinned_apps.json` cuando faltan (C3).

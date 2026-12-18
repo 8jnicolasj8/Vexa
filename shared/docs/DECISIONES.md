@@ -339,3 +339,26 @@ control se libera `CoreWebView2` y el entorno nativo se cierra con él; el
 - **`TaskbarCreated`**: la ventana de la barra escucha el mensaje que Explorer emite al recrear la barra nativa, vuelve a registrar el AppBar y oculta la barra nueva. No se probó reiniciando Explorer en esta sesión.
 - **Restauración de la barra**: el JSON de recuperación se lee con las mismas opciones camelCase en Core y VexaDesk, y solo se vuelve a mostrar la nativa si estaba visible antes de ocultarla.
 - **WebSocket `/desk`**: el estado inicial, los `ack` y las difusiones comparten el candado de `DeskService.SendTo`; antes podían escribir a la vez sobre el mismo socket.
+
+## 2026-12-18 — VexaDesk = Bloom (fork GPL-3.0) conectado a Vexa Studio (etapa 04)
+
+### El WPF D0–D3 se retira
+El documento `VEXA_04_VEXADESK_BASADO_EN_BLOOM.md` reemplaza a `VEXA_02_VEXADESK.md`. Se eliminó el proyecto WPF (commit `4b03a94`) y se incorporó Bloom **v3.9.2** con `git subtree add --prefix=VexaDesk https://github.com/little-systems/bloom v3.9.2` (commit `696ce8b`, historial conservado, sin squash). Los binarios y la documentación de la etapa 03 se mantienen como histórico.
+
+### Repositorio canónico
+El README de Bloom enlazaba a `SehajveerSingh2005/bloom`, pero el encabezado y el remoto de subtree es `little-systems/bloom`; ambos responden con los mismos commits. Se fijó el tag `v3.9.2` (`769673eea721f60c11a07b8d694f264091b73565`). Registrado en `VexaDesk/UPSTREAM.md`.
+
+### Licencia
+`VexaDesk/` queda bajo GPL-3.0 con `LICENSE` y avisos de copyright intactos. El resto del monorepo (Core, Studio, VexaDeck, Landing) se comunica con VexaDesk solo por WebSocket local. **Pregunta abierta para el usuario: elegir la licencia del resto del monorepo** (la opción simple es GPL-3.0 para todo Vexa). Hasta que lo decida, no se mezcla código entre carpetas.
+
+### Decisiones de implementación
+- **Carpeta de datos (C3):** `utils::config_dir()` devuelve `%APPDATA%/vexadesk/` y reemplaza todas las llamadas a `app.path().app_config_dir()`. Al arrancar se copian `settings.json` y `pinned_apps.json` de `%APPDATA%/bloom/` si faltan; no se borra nada de Bloom.
+- **C2 sin rastros:** se quitaron `tauri-plugin-updater`, la comprobación de arranque y `bloom.sehaz.space` de la CSP; `useAnnouncement.ts` devuelve vacío y el comando `install_update` responde con error explicativo. Los tres comandos siguen registrados para no romper la UI.
+- **C4:** mutex `VexaDeskSingleInstance`; si `BloomSingleInstance` existe se muestra un aviso y se sale.
+- **C6:** `VexaDesk.exe --restore-taskbar` y el atajo `Ctrl+Alt+Shift+T` ejecutan `restore_taskbar_cli()` y salen. El Core (`DeskSupervisor`) ejecuta `VexaDesk.exe --restore-taskbar` en `Stop()` y en `OnProcessExited` antes de `TaskbarRecovery.Restore`, y pasa `VEXA_DESK_TOKEN` y `VEXA_DATA_DIR`.
+- **F3:** cliente WebSocket propio en Rust con `tungstenite` (MIT/Apache-2.0, compatible con GPL-3.0), solo a `127.0.0.1:47802`. El token se lee de `VEXA_DESK_TOKEN` o de `desk.token` con DPAPI (`CryptUnprotectData`); nunca llega al frontend. La CSP no cambia y no se agregan orígenes.
+- **F4:** lógica pura en `src/dock/boardApps.ts` con 7 tests (`bun test`). El dock usa las apps de `context.taskbar.apps`; el resto de ventanas queda en un acceso "Otras ventanas". `pinned_apps.json` no se toca.
+- **F5:** Bloom 3.9.2 no tiene `bloom-notch-default-panel` ni catálogo de idiomas. El panel de agentes es un modo nuevo de la isla (`agents`) accesible con la rueda; los textos nuevos usan `src/locales.ts` (es/en según el idioma del sistema; las cadenas originales de Bloom siguen en inglés). El alta de eventos usa `calendar.add`; el estado `reauth` muestra "Reconectar" y abre `VexaStudio.exe`. El pomodoro es el de Bloom y al terminar envía `pomodoro.event`. Las alertas críticas quedan hasta "Entendido". El Core ahora envía los últimos `agent.event` al conectar.
+- **F7:** preajuste "Tema Vexa" en Ajustes → Apariencia (modo `custom`, `#FF7A3D`, opacidad 0.85, saturación 0.55, brillo 0.12; no se aplica por defecto). `bloom-vexa-accent-follow-mode` aplica `--bloom-accent` solo mientras está activo.
+- **F8** (buscador) no se implementó: es opcional y requiere medición de memoria previa.
+- **Landing:** las capturas de VexaDesk de la etapa 03 son del build WPF anterior; se rotulan como versión anterior y la tarjeta de VexaDesk dice "Basado en Bloom (GPL-3.0)" con enlace. No hay capturas nuevas del fork todavía.

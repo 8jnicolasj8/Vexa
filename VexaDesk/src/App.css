@@ -2067,3 +2067,152 @@ img {
 	font-size: 11px;
 	opacity: 0.6;
 }
+
+/* Modified for Vexa (2026-12-18) — F5/F7 panels */
+.vexa-panel-wrap {
+  width: 100%;
+  padding: 8px 12px;
+}
+.vexa-agents-panel {
+  border-radius: 14px;
+  background: var(--bloom-group-bg, rgba(255, 255, 255, 0.08));
+  padding: 10px 12px;
+  color: var(--bloom-text, #fff);
+  font-size: 12px;
+}
+.vexa-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.vexa-panel-close {
+  background: transparent;
+  border: none;
+  color: var(--bloom-text-muted, #aaa);
+  font-size: 16px;
+  cursor: pointer;
+}
+.vexa-empty {
+  color: var(--bloom-text-muted, #aaa);
+  font-size: 11px;
+  padding: 4px 0;
+}
+.vexa-agents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+.vexa-agent-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 5px 6px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.vexa-agent-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-top: 4px;
+  background: var(--bloom-accent, #007aff);
+  flex: none;
+}
+.vexa-agent-row.status-error .vexa-agent-dot { background: #ff453a; }
+.vexa-agent-row.status-waiting .vexa-agent-dot { background: #ffd60a; }
+.vexa-agent-row.status-done .vexa-agent-dot { background: #30d158; }
+.vexa-agent-body { min-width: 0; flex: 1; }
+.vexa-agent-top {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 10px;
+  color: var(--bloom-text-muted, #aaa);
+}
+.vexa-agent-tool { font-weight: 600; color: var(--bloom-text, #fff); }
+.vexa-agent-badge-estimated {
+  border: 1px dashed var(--bloom-text-muted, #aaa);
+  border-radius: 6px;
+  padding: 0 4px;
+  font-size: 9px;
+}
+.vexa-agent-time { margin-left: auto; }
+.vexa-agent-title { font-weight: 600; font-size: 12px; }
+.vexa-agent-message {
+  font-size: 11px;
+  color: var(--bloom-text-muted, #aaa);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vexa-cal-section {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bloom-group-bg, rgba(255, 255, 255, 0.06));
+  color: var(--bloom-text, #fff);
+  font-size: 11px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.vexa-cal-title { font-weight: 600; margin-bottom: 4px; }
+.vexa-cal-events { display: flex; flex-direction: column; gap: 4px; }
+.vexa-cal-event { display: flex; gap: 6px; align-items: baseline; }
+.vexa-cal-when { color: var(--bloom-text-muted, #aaa); font-size: 10px; white-space: nowrap; }
+.vexa-cal-what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vexa-cal-warn { display: flex; gap: 8px; align-items: center; color: #ffd60a; }
+.vexa-cal-warn button, .vexa-cal-add-toggle, .vexa-cal-save {
+  background: var(--bloom-accent, #007aff);
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 10px;
+  cursor: pointer;
+}
+.vexa-cal-add { margin-top: 6px; }
+.vexa-cal-form { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+.vexa-cal-form input {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--bloom-border, rgba(255, 255, 255, 0.15));
+  border-radius: 6px;
+  padding: 4px 6px;
+  color: var(--bloom-text, #fff);
+  font-size: 11px;
+  min-width: 0;
+}
+.vexa-cal-form-row { display: flex; gap: 5px; }
+.vexa-cal-status { color: var(--bloom-text-muted, #aaa); font-size: 10px; }
+.vexa-alert-banner {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(28, 28, 30, 0.94);
+  color: #fff;
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  max-width: 560px;
+}
+.vexa-alert-banner.severity-critical { border: 1px solid #ff453a; }
+.vexa-alert-banner.severity-warn { border: 1px solid #ffd60a; }
+.vexa-alert-banner.severity-info { border: 1px solid var(--bloom-accent, #007aff); }
+.vexa-alert-ok {
+  background: var(--bloom-accent, #007aff);
+  border: none;
+  color: #fff;
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}

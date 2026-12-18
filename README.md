@@ -17,7 +17,7 @@ Monorepo de Vexa: VexaDeck (botonera macro local y telemetría por LAN para Wind
 - **Portapapeles Bidireccional**: Envía y recibe texto entre el celular y la PC al instante con historial de los últimos 10 elementos en memoria.
 - **Scripts Seguros (.vbs)**: Ejecución de scripts locales con lista blanca estricta y protección contra path-traversal.
 - **Vexa Studio**: ventana de escritorio propia (proceso separado sobre WebView2) con diseñador de pantalla principal 12×6, editor de botoneras y páginas, asignación app → botonera, telemetría y alertas, dispositivos y sistema.
-- **VexaDesk (en pruebas de hardware)**: capa de escritorio WPF con buscador rápido (`Ctrl+Alt+Space`), isla dinámica (música, agentes de IA, pomodoro, calendario, alertas) y barra de tareas propia con panel de red, mezclador y resumen. Se instala como componente opcional.
+- **VexaDesk (basado en Bloom, GPL-3.0)**: isla superior, dock/barra propia y ajustes heredados de [Bloom](https://github.com/little-systems/bloom) v3.9.2 (Tauri v2 + Rust + React 19), conectados a Vexa Studio por WebSocket local: el dock sigue a la botonera activa, panel de Agentes de IA, eventos de Google Calendar, alertas del Core y `pomodoro.event`. Sin Vexa Studio se comporta como Bloom. Licencia GPL-3.0, cambios en [`VexaDesk/UPSTREAM.md`](VexaDesk/UPSTREAM.md). Se instala como componente opcional. En pruebas: la paridad con Bloom y la conexión todavía no se probaron en el escritorio del usuario.
 
 ### Novedades en 2.0.0
 - **App Android nativa** con Modos, widgets y barra de telemetría; reemplaza el shell Expo con WebView.
@@ -52,6 +52,7 @@ Descargá `VexaDeck-Android.apk` desde el release, aceptá "instalar apps de est
 - Windows 10 (versión 2004+) o Windows 11
 - .NET 10 SDK
 - Node.js 18+ y npm
+- Rust estable + MSVC C++ Build Tools + Windows SDK y Bun 1.4+ (solo para VexaDesk, Tauri v2)
 - Inno Setup 6 (opcional, para compilar el instalador `.exe`)
 
 ### Pasos de compilación rápida
@@ -61,7 +62,16 @@ Ejecutá el script de build integral:
 powershell -ExecutionPolicy Bypass -File Vexa-Studio/installer/build.ps1
 ```
 
-Este script compila la PWA y **Vexa Studio**, publica el servidor .NET y **VexaDesk** auto-contenidos (x64) y genera el portable `.zip`, el instalador `VexaDeck-Setup-2.0.0.exe` (con VexaDesk como componente opcional), copia el APK si existe y escribe `SHA256SUMS.txt` en `dist/`. La landing se compila aparte con `cd Vexa-Landing && npm run build` (salida en `Vexa-Landing/dist`).
+Este script compila la PWA y **Vexa Studio**, publica el servidor .NET y compila/copia **VexaDesk** (Tauri: `VexaDesk/src-tauri/target/release/vexadesk.exe` → `VexaDesk/bin/publish/VexaDesk.exe`), genera el portable `.zip`, el instalador `VexaDeck-Setup-2.0.0.exe` (con VexaDesk como componente opcional), copia el APK si existe y escribe `SHA256SUMS.txt` en `dist/`. La landing se compila aparte con `cd Vexa-Landing && npm run build` (salida en `Vexa-Landing/dist`).
+
+VexaDesk también se compila solo (requiere Rust, Bun y MSVC):
+```bash
+cd VexaDesk
+bun install --frozen-lockfile
+bun test scripts/boardApps.test.ts
+cd src-tauri && cargo test --locked
+cd .. && bun x tauri build --no-bundle
+```
 
 Para la app Android hace falta JDK 17 y el Android SDK (plataforma 35):
 ```bash

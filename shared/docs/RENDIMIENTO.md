@@ -98,3 +98,9 @@ Medición real del 17/12/2026 en Windows 11, 1366×768, 12 hilos lógicos, compi
 - Por debajo del límite de 120 MB de Private Working Set; no hace falta abrir `RUST-EVALUACION.md` por esta medición.
 - **No medido todavía**: `VexaDesk.exe` en reposo con las tres ventanas cerradas, tiempo atajo → buscador visible y tiempo de búsqueda con el índice completo. No hay cifras publicadas de esos casos.
 - La cifra de 79,4 MB es de compilación Debug (no optimizada); la versión Release puede variar.
+
+## VexaDesk basado en Bloom (etapa 04, 2026-12-18)
+
+- **No medido todavía.** El fork de Bloom v3.9.2 compila (`tauri build --no-bundle`, Release) y pasa `cargo test` (16), pero no se ejecutó en el escritorio del usuario en esta sesión: al arrancar oculta la barra de tareas de Windows y no se quiso hacerlo sin pedido explícito.
+- Medición pendiente (mismo método que `Vexa-Studio/tools/measure-ram.ps1`): sumar `VexaDesk.exe` + todos los `msedgewebview2.exe` hijos en reposo (isla + dock), con ajustes abiertos y con el panel de agentes activo. Meta: no superar a Bloom original en más de 10 %. Sin cifras nuevas no se publican datos de memoria de VexaDesk en la Landing.
+- La única cifra publicada en la Landing (79,4 MB / 0,12 %, 17/12/2026) corresponde al build WPF anterior, que ya no es el VexaDesk actual.

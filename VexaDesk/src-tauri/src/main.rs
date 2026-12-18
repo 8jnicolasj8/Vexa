@@ -1,3 +1,4 @@
+// Modified for Vexa (2026-12-18).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
@@ -6,6 +7,7 @@ mod state;
 mod types;
 mod updater;
 mod utils;
+mod vexa;
 
 use std::sync::atomic::Ordering;
 use tauri::Manager;
@@ -28,22 +30,59 @@ unsafe extern "system" fn ctrl_handler(ctrl_type: u32) -> BOOL {
 }
 
 fn main() {
+    // C6: VexaDesk.exe --restore-taskbar restores the native taskbar without
+    // opening any window. Used by the Core when VexaDesk dies or is stopped.
+    if std::env::args().any(|a| a == "--restore-taskbar") {
+        utils::restore_taskbar_cli();
+        std::process::exit(0);
+    }
+
     unsafe {
         let _ = SetConsoleCtrlHandler(Some(ctrl_handler), true);
     }
 
-    // Single-instance enforcement
+    // C4: single-instance enforcement and mutual exclusion with Bloom.
     unsafe {
         use windows::Win32::Foundation::{CloseHandle, GetLastError};
         use windows::Win32::System::Threading::{
             CreateEventW, CreateMutexW, OpenEventW, SetEvent, SYNCHRONIZATION_ACCESS_RIGHTS,
         };
 
-        let mutex_name: Vec<u16> = "BloomSingleInstance"
+        // If Bloom is running, two docks would fight over the taskbar: warn and exit.
+        let bloom_mutex_name: Vec<u16> = "BloomSingleInstance"
             .encode_utf16()
             .chain(std::iter::once(0))
             .collect();
-        let event_name: Vec<u16> = "BloomOpenSettings"
+        let bloom_handle =
+            CreateMutexW(None, false, windows::core::PCWSTR(bloom_mutex_name.as_ptr())).ok();
+        let bloom_running = GetLastError().0 == 183;
+        if let Some(h) = bloom_handle {
+            let _ = CloseHandle(h);
+        }
+        if bloom_running {
+            use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONWARNING, MB_OK};
+            let text: Vec<u16> = "VexaDesk no puede iniciar mientras Bloom esté en ejecución.\r\nCerrá Bloom y volvé a intentar."
+                .encode_utf16()
+                .chain(std::iter::once(0))
+                .collect();
+            let title: Vec<u16> = "VexaDesk"
+                .encode_utf16()
+                .chain(std::iter::once(0))
+                .collect();
+            MessageBoxW(
+                None,
+                windows::core::PCWSTR(text.as_ptr()),
+                windows::core::PCWSTR(title.as_ptr()),
+                MB_OK | MB_ICONWARNING,
+            );
+            return;
+        }
+
+        let mutex_name: Vec<u16> = "VexaDeskSingleInstance"
+            .encode_utf16()
+            .chain(std::iter::once(0))
+            .collect();
+        let event_name: Vec<u16> = "VexaDeskOpenSettings"
             .encode_utf16()
             .chain(std::iter::once(0))
             .collect();
@@ -84,7 +123,6 @@ fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![]),
@@ -168,10 +206,16 @@ fn main() {
             write_settings_to_path,
             updater::check_for_updates,
             updater::install_update,
-            updater::get_update_state
+            updater::get_update_state,
+            vexa::vexa_get_state,
+            vexa::vexa_calendar_add,
+            vexa::vexa_pomodoro_event,
+            vexa::vexa_confirm_alert
         ])
         .setup(|app| {
             init_taskbar_marker(app.handle());
+            // C3: import settings and pinned apps from an existing Bloom install.
+            crate::utils::import_from_bloom_if_needed();
             // Populate the settings cache before anything else: a webview can
             // invoke save_setting as soon as it loads, which happens before the
             // rest of this hook runs.
@@ -184,15 +228,28 @@ fn main() {
                 NATIVE_TASKBAR_HIDDEN.store(false, Ordering::Relaxed);
             }
 
-            // Update check on startup (non-blocking). Always runs so the UI can
-            // show an update badge; auto-install only happens when the user
-            // enabled it and the release has aged past the rollout gate.
-            {
-                let app_handle = app.handle().clone();
-                tauri::async_runtime::spawn(async move {
-                    updater::run_startup_check(app_handle).await;
-                });
-            }
+            // C2: no update check and no announcement fetch on startup.
+            // F3: connect to Vexa Studio (local WebSocket only).
+            crate::vexa::start(app.handle().clone());
+
+            // C6: emergency hotkey Ctrl+Alt+Shift+T restores the taskbar and exits.
+            std::thread::spawn(|| unsafe {
+                use windows::Win32::Foundation::HWND;
+                use windows::Win32::UI::Input::KeyboardAndMouse::{
+                    RegisterHotKey, HOT_KEY_MODIFIERS, MOD_ALT, MOD_CONTROL, MOD_SHIFT,
+                };
+                use windows::Win32::UI::WindowsAndMessaging::{GetMessageW, MSG, WM_HOTKEY};
+                let mods = HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0 | MOD_SHIFT.0);
+                if RegisterHotKey(Some(HWND::default()), 9173, mods, 0x54).is_ok() {
+                    let mut msg = MSG::default();
+                    while GetMessageW(&mut msg, Some(HWND::default()), 0, 0).as_bool() {
+                        if msg.message == WM_HOTKEY && msg.wParam.0 == 9173 {
+                            crate::utils::restore_taskbar_cli();
+                            std::process::exit(0);
+                        }
+                    }
+                }
+            });
 
             let window = app.get_webview_window("main").unwrap();
             let dock_win = app.get_webview_window("dock").unwrap();
@@ -345,16 +402,16 @@ fn main() {
             {
                 use tauri::menu::{Menu, MenuItem};
                 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-                let quit_item = MenuItem::with_id(app, "quit", "Quit Bloom", true, None::<&str>)?;
+                let quit_item = MenuItem::with_id(app, "quit", "Salir de VexaDesk", true, None::<&str>)?;
                 let restart_item =
-                    MenuItem::with_id(app, "restart", "Restart Bloom", true, None::<&str>)?;
+                    MenuItem::with_id(app, "restart", "Reiniciar VexaDesk", true, None::<&str>)?;
                 let settings_item =
-                    MenuItem::with_id(app, "settings", "Open Settings", true, None::<&str>)?;
+                    MenuItem::with_id(app, "settings", "Abrir ajustes de VexaDesk", true, None::<&str>)?;
                 let menu = Menu::with_items(app, &[&settings_item, &restart_item, &quit_item])?;
                 let ah = app.handle().clone();
                 TrayIconBuilder::new()
                     .icon(app.default_window_icon().unwrap().clone())
-                    .tooltip("Bloom")
+                    .tooltip("VexaDesk")
                     .menu(&menu)
                     .on_menu_event(move |_, event| match event.id().as_ref() {
                         "quit" => {

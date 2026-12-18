@@ -60,11 +60,38 @@ static ORIGINAL_TASKBAR_STATE: std::sync::atomic::AtomicI32 = std::sync::atomic:
 
 static TASKBAR_MARKER: OnceLock<PathBuf> = OnceLock::new();
 
+// Modified for Vexa (2026-12-18).
+/// VexaDesk data folder: %APPDATA%/vexadesk/ (C3). Bloom keys keep their
+/// `bloom-` prefix so upstream changes still apply.
+pub fn config_dir() -> PathBuf {
+    let appdata = std::env::var("APPDATA").unwrap_or_default();
+    let dir = PathBuf::from(appdata).join("vexadesk");
+    let _ = std::fs::create_dir_all(&dir);
+    dir
+}
+
+/// C3: import settings.json and pinned_apps.json from an existing Bloom
+/// installation when VexaDesk has none yet. Never overwrites or deletes Bloom data.
+pub fn import_from_bloom_if_needed() {
+    let appdata = std::env::var("APPDATA").unwrap_or_default();
+    let bloom_dir = PathBuf::from(appdata).join("bloom");
+    if !bloom_dir.exists() {
+        return;
+    }
+    let target = config_dir();
+    for name in ["settings.json", "pinned_apps.json"] {
+        let src = bloom_dir.join(name);
+        let dst = target.join(name);
+        if src.exists() && !dst.exists() {
+            let _ = std::fs::copy(&src, &dst);
+        }
+    }
+}
+
 /// Point the crash-recovery marker at this user's app config dir (called from setup).
 pub fn init_taskbar_marker(app: &tauri::AppHandle) {
-    if let Ok(dir) = app.path().app_config_dir() {
-        let _ = TASKBAR_MARKER.set(dir.join("taskbar_hidden.flag"));
-    }
+    let _ = app;
+    let _ = TASKBAR_MARKER.set(config_dir().join("taskbar_hidden.flag"));
 }
 
 /// True if a previous Bloom session died without restoring the native taskbar.
@@ -81,6 +108,21 @@ fn marker_contents(original_state: i32) -> String {
 
 fn parse_marker_state(contents: &str) -> Option<i32> {
     contents.trim().strip_prefix("abstate=")?.parse().ok()
+}
+
+// Modified for Vexa (2026-12-18).
+/// CLI entry for `VexaDesk.exe --restore-taskbar` and the emergency hotkey:
+/// points the marker at the VexaDesk data folder and restores the taskbar.
+pub fn restore_taskbar_cli() {
+    let _ = TASKBAR_MARKER.set(config_dir().join("taskbar_hidden.flag"));
+    let saved = std::fs::read_to_string(config_dir().join("taskbar_hidden.flag"))
+        .ok()
+        .and_then(|contents| parse_marker_state(&contents));
+    if let Some(state) = saved {
+        ORIGINAL_TASKBAR_STATE.store(state, std::sync::atomic::Ordering::Relaxed);
+    }
+    crate::state::SHUTTING_DOWN.store(false, std::sync::atomic::Ordering::Relaxed);
+    set_taskbar_visibility(true, true);
 }
 
 /// Restores the native taskbar after a previous session died with it hidden.
@@ -694,9 +736,7 @@ pub fn init_settings_cache(app: &tauri::AppHandle) {
     use tauri::Manager;
     let cache =
         SETTINGS_CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
-    if let Some(path) = app
-        .path()
-        .app_config_dir()
+    if let Some(path) = Ok::<std::path::PathBuf, String>(crate::utils::config_dir())
         .ok()
         .map(|p| p.join("settings.json"))
     {

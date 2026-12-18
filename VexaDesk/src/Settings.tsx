@@ -155,6 +155,9 @@ function SettingsApp() {
 							toggleCorners={settings.toggleCorners}
 							scale={settings.scale}
 							handleScaleChange={settings.handleScaleChange}
+							vexaAccentFollowMode={settings.vexaAccentFollowMode}
+							toggleVexaAccentFollow={settings.toggleVexaAccentFollow}
+							applyVexaThemePreset={settings.applyVexaThemePreset}
 						/>
 					)}
 					{activeTab === "notch" && (
@@ -225,12 +228,6 @@ function SettingsApp() {
 					{activeTab === "about" && (
 						<AboutTab
 							appVersion={settings.appVersion}
-							autoUpdate={settings.autoUpdate}
-							toggleAutoUpdate={settings.toggleAutoUpdate}
-							updateStatus={settings.updateStatus}
-							updateVersion={settings.updateVersion}
-							checkForUpdates={settings.checkForUpdates}
-							installUpdate={settings.installUpdate}
 							exportStatus={settings.exportStatus}
 							importStatus={settings.importStatus}
 							handleExportSettings={settings.handleExportSettings}

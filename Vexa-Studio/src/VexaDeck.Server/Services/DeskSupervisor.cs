@@ -88,6 +88,7 @@ internal sealed class DeskSupervisor : IDisposable
                     Arguments = $"--data-dir \"{_dataDir}\""
                 };
                 info.Environment["VEXA_DESK_TOKEN"] = _deskTokens.EnsureToken();
+                info.Environment["VEXA_DATA_DIR"] = _dataDir;
                 var process = Process.Start(info);
                 if (process is null) { LastError = "No se pudo iniciar VexaDesk."; return false; }
                 _process = process;
@@ -116,7 +117,26 @@ internal sealed class DeskSupervisor : IDisposable
             if (!process.HasExited) process.Kill(entireProcessTree: true);
         }
         catch { }
+        RestoreViaDesk();
         TaskbarRecovery.Restore(_dataDir);
+    }
+
+    /// <summary>F6: runs `VexaDesk.exe --restore-taskbar`, reusing VexaDesk's own restore path.</summary>
+    private void RestoreViaDesk()
+    {
+        try
+        {
+            if (!File.Exists(ExePath)) return;
+            using var restore = Process.Start(new ProcessStartInfo(ExePath)
+            {
+                UseShellExecute = false,
+                WorkingDirectory = InstallDir,
+                Arguments = "--restore-taskbar",
+                CreateNoWindow = true
+            });
+            restore?.WaitForExit(2000);
+        }
+        catch { }
     }
 
     public void Restart()
@@ -129,6 +149,7 @@ internal sealed class DeskSupervisor : IDisposable
     private void OnProcessExited(Process process)
     {
         // The taskbar must come back even if VexaDesk crashed.
+        RestoreViaDesk();
         TaskbarRecovery.Restore(_dataDir);
         lock (_lock)
         {

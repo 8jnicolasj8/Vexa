@@ -16,6 +16,10 @@ interface AppearanceTabProps {
 	toggleCorners: () => void;
 	scale: number;
 	handleScaleChange: (val: number) => void;
+	// Modified for Vexa (2026-12-18): F7 preset and mode accent.
+	vexaAccentFollowMode: boolean;
+	toggleVexaAccentFollow: () => void;
+	applyVexaThemePreset: () => void;
 }
 
 export function AppearanceTab({
@@ -32,7 +36,10 @@ export function AppearanceTab({
 	cornersEnabled,
 	toggleCorners,
 	scale,
-	handleScaleChange
+	handleScaleChange,
+	vexaAccentFollowMode,
+	toggleVexaAccentFollow,
+	applyVexaThemePreset
 }: AppearanceTabProps) {
 	const showCustomColor = themeMode === "custom";
 	const showAdvancedSliders = themeMode === "custom" || themeMode === "adaptive";
@@ -125,6 +132,29 @@ export function AppearanceTab({
 						</SettingRow>
 					</>
 				)}
+
+				<SettingRow
+					icon={Palette}
+					label="Tema Vexa"
+					desc="Obsidiana + Brasa (opcional)"
+					action
+					onClick={applyVexaThemePreset}
+				/>
+				<SettingRow
+					icon={Droplets}
+					label="Color de acento del modo (Vexa)"
+					desc="Sigue el acento del modo activo sin pisar el tema guardado"
+					divider={false}
+				>
+					<label className="toggle-switch">
+						<input
+							type="checkbox"
+							checked={vexaAccentFollowMode}
+							onChange={toggleVexaAccentFollow}
+						/>
+						<span className="slider"></span>
+					</label>
+				</SettingRow>
 			</div>
 
 			<div className="setting-group-label">Display</div>

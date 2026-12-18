@@ -12,10 +12,10 @@ const data = {
     rows: [
       ['Núcleo de VexaDeck (Core)', '8,8 MB', '—', 'En reposo, sin ventana de Studio (v2, medido antes)'],
       ['Núcleo de VexaDeck (Core)', '16,4 MB', '—', 'En reposo, con un celular conectado (v2)'],
-      ['VexaDesk.exe (compilación Debug)', '79,4 MB', '0,12 %', '3 ventanas abiertas, 1 conectada, promedio de 10 s'],
+      ['VexaDesk.exe (versión anterior WPF, Debug)', '79,4 MB', '0,12 %', '3 ventanas abiertas, 1 conectada, promedio de 10 s'],
     ],
-    pending: 'Pendiente de medir: tiempo de atajo a buscador visible, tiempo de búsqueda y VexaDesk en reposo con las ventanas cerradas. No hay cifras publicadas de esos casos.',
-    note: 'El núcleo se midió en la versión v2; VexaDesk se midió el 17/12/2026 con su compilación de depuración (Debug), que no es la versión optimizada.',
+    pending: 'Pendiente de medir: memoria de VexaDesk basado en Bloom (release) en reposo, con ajustes abiertos y con el panel de agentes. No hay cifras publicadas de esos casos.',
+    note: 'El núcleo se midió en la versión v2. La cifra de VexaDesk es del build WPF anterior (17/12/2026, Debug); VexaDesk se rehízo sobre Bloom y todavía no se midió.',
   },
   en: {
     eyebrow: 'Performance',
@@ -25,10 +25,10 @@ const data = {
     rows: [
       ['VexaDeck Core', '8.8 MB', '—', 'Idle, Studio window closed (v2, measured earlier)'],
       ['VexaDeck Core', '16.4 MB', '—', 'Idle, one phone connected (v2)'],
-      ['VexaDesk.exe (Debug build)', '79.4 MB', '0.12%', '3 windows open, 1 connected, 10 s average'],
+      ['VexaDesk.exe (previous WPF version, Debug)', '79.4 MB', '0.12%', '3 windows open, 1 connected, 10 s average'],
     ],
-    pending: 'Still to measure: hotkey-to-launcher-visible time, search time and VexaDesk idle with windows closed. No figures are published for those cases.',
-    note: 'The core was measured on v2; VexaDesk was measured on 2026-12-17 with its Debug build, which is not the optimized release build.',
+    pending: 'Still to measure: VexaDesk based on Bloom (release) idle memory, with settings open and with the agents panel. No figures are published for those cases.',
+    note: 'The core was measured on v2. The VexaDesk figure is from the previous WPF build (2026-12-17, Debug); VexaDesk was rebuilt on Bloom and has not been measured yet.',
   },
 } as const;
 

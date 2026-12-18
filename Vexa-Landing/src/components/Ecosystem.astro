@@ -24,9 +24,11 @@ const data = {
     },
     desk: {
       title: 'VexaDesk',
-      body: 'Buscador rápido, isla dinámica y barra propia para Windows. En pruebas de hardware: capturas reales, sin retoques.',
-      tag: 'En pruebas · captura real',
-      alt: 'Ventana del buscador rápido de VexaDesk con resultados reales para la búsqueda chr.',
+      body: 'Isla superior, dock/barra propia y ajustes para Windows, basados en Bloom y conectados a Vexa Studio. En pruebas: la captura es de la versión anterior (WPF), todavía sin capturas del fork de Bloom.',
+      tag: 'En pruebas · captura de versión anterior',
+      alt: 'Ventana del buscador rápido de la versión anterior de VexaDesk con resultados reales para la búsqueda chr.',
+      basedOn: 'Basado en Bloom (GPL-3.0)',
+      source: 'Código fuente (GPL-3.0)',
     },
   },
   en: {
@@ -46,9 +48,11 @@ const data = {
     },
     desk: {
       title: 'VexaDesk',
-      body: 'Quick launcher, dynamic island and custom taskbar for Windows. In hardware testing: real captures, no edits.',
-      tag: 'In testing · real capture',
-      alt: 'VexaDesk quick launcher window with real results for the query chr.',
+      body: 'Island, custom dock/taskbar and settings for Windows, based on Bloom and connected to Vexa Studio. In testing: the capture is from the previous (WPF) version, there are no captures of the Bloom fork yet.',
+      tag: 'In testing · previous version capture',
+      alt: 'Quick launcher window of the previous VexaDesk version with real results for the query chr.',
+      basedOn: 'Based on Bloom (GPL-3.0)',
+      source: 'Source code (GPL-3.0)',
     },
   },
 } as const;
@@ -96,6 +100,11 @@ const s = data[lang];
       <div class="border-t border-line/70 p-5">
         <h3 class="text-lg font-semibold tracking-[-0.01em]">{s.desk.title}</h3>
         <p class="mt-1.5 text-sm leading-relaxed text-ink2">{s.desk.body}</p>
+        <p class="mt-2 text-xs text-muted">
+          <a href="https://github.com/little-systems/bloom" target="_blank" rel="noopener noreferrer" class="underline">{s.desk.basedOn}</a>
+          {' · '}
+          <a href="https://github.com/8jnicolasj8/Vexa" target="_blank" rel="noopener noreferrer" class="underline">{s.desk.source}</a>
+        </p>
       </div>
     </article>
   </div>

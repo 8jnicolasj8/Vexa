@@ -58,13 +58,24 @@ if ($LASTEXITCODE -ne 0) { throw "Dotnet publish failed." }
 
 $publishDir = Join-Path $studioRoot "src\VexaDeck.Server\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish"
 
-# 2b. Publish VexaDesk (componente opcional del instalador). Va a VexaDesk\bin\publish
-# porque el instalador (.iss) lo toma de ahí cuando el usuario marca "VexaDesk (opcional)".
-Write-Host "`n2b. Publishing VexaDesk (Release win-x64, self-contained)..." -ForegroundColor Yellow
-$deskProj = Join-Path $repoRoot "VexaDesk\VexaDesk.csproj"
-if (Test-Path $deskProj) {
-    dotnet publish $deskProj -c Release -r win-x64 --self-contained true -o (Join-Path $repoRoot "VexaDesk\bin\publish")
-    if ($LASTEXITCODE -ne 0) { throw "VexaDesk publish failed." }
+# 2b. Publish VexaDesk (componente opcional del instalador). VexaDesk es Tauri v2
+# (carpeta VexaDesk/, basada en Bloom). El instalador toma el ejecutable de
+# VexaDesk\bin\publish; se copia el binario Release de Tauri y se renombra.
+Write-Host "`n2b. Publishing VexaDesk (Tauri release)..." -ForegroundColor Yellow
+$deskRelease = Join-Path $repoRoot "VexaDesk\src-tauri\target\release\vexadesk.exe"
+if (-not (Test-Path $deskRelease)) {
+    Push-Location (Join-Path $repoRoot "VexaDesk")
+    try {
+        & bun x tauri build --no-bundle
+        if ($LASTEXITCODE -ne 0) { throw "VexaDesk tauri build failed." }
+    } finally { Pop-Location }
+}
+if (Test-Path $deskRelease) {
+    $deskPublish = Join-Path $repoRoot "VexaDesk\bin\publish"
+    New-Item -ItemType Directory -Force -Path $deskPublish | Out-Null
+    Copy-Item $deskRelease (Join-Path $deskPublish "VexaDesk.exe") -Force
+} else {
+    Write-Host "  Aviso: no se encontró VexaDesk.exe; el instalador se genera sin el componente opcional." -ForegroundColor DarkYellow
 }
 
 # El ejecutable visible pasó a llamarse VexaStudio.exe: borrar restos de builds
@@ -80,6 +91,9 @@ if (Test-Path $portableDir) { Remove-Item -Recurse -Force $portableDir }
 New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
 
 Copy-Item -Path "$publishDir\*" -Destination $portableDir -Recurse
+# VexaDesk (Tauri) tambien va en la version portable (F2).
+$deskPortable = Join-Path $repoRoot "VexaDesk\bin\publish\VexaDesk.exe"
+if (Test-Path $deskPortable) { Copy-Item $deskPortable (Join-Path $portableDir "VexaDesk.exe") -Force }
 New-Item -ItemType File -Force -Path (Join-Path $portableDir "portable.flag") | Out-Null
 
 $portableZip = Join-Path $distDir "VexaDeck-$appVersion-portable.zip"
@@ -142,7 +156,8 @@ $checksumNames = @(
     "VexaDeck-Setup-$appVersion.exe",
     "VexaDeck-Setup.exe",
     "VexaDeck-Android-$appVersion.apk",
-    "VexaDeck-Android.apk"
+    "VexaDeck-Android.apk",
+    "VexaDesk.exe"
 )
 $checksumLines = @()
 foreach ($name in $checksumNames) {

@@ -572,6 +572,9 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
             await _desk.SendTo(clientId, JsonSerializer.Serialize(new { v = 1, t = "context.changed", d = DeskContextPayload() }, ConfigService.JsonOptions), context.RequestAborted);
             await _desk.SendTo(clientId, JsonSerializer.Serialize(new { v = 1, t = "media.state", d = _nowPlaying.CurrentState }, ConfigService.JsonOptions), context.RequestAborted);
             await _desk.SendTo(clientId, JsonSerializer.Serialize(new { v = 1, t = "calendar.state", d = _calendar.BuildStatePayload(cfg.Desk.Calendar.ClientId, _calendarEvents) }, ConfigService.JsonOptions), context.RequestAborted);
+            // F5: recent agent events so the panel has content right after connecting.
+            foreach (var recent in _desk.RecentAgentEvents().Reverse())
+                await _desk.SendTo(clientId, JsonSerializer.Serialize(new { v = 1, t = "agent.event", d = recent }, ConfigService.JsonOptions), context.RequestAborted);
 
             var buffer = new byte[32 * 1024];
             while (socket.State == System.Net.WebSockets.WebSocketState.Open && !context.RequestAborted.IsCancellationRequested)
@@ -653,7 +656,14 @@ internal sealed class LocalServer : IAsyncDisposable, IDisposable
             case "pomodoro.pause":
             case "pomodoro.skip":
             case "pomodoro.reset":
+            case "desk.hello":
                 return true;
+            case "pomodoro.event":
+            {
+                // F5: Bloom's pomodoro finished a phase; the phone notification is optional.
+                AppLog.Info($"Pomodoro: {data.GetRawText()}");
+                return true;
+            }
             case "favorite.toggle":
             {
                 if (data.ValueKind != JsonValueKind.Object) return false;

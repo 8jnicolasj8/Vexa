@@ -7,8 +7,8 @@ const { lang } = Astro.props as { lang: Lang };
 const data = {
   es: {
     eyebrow: 'VexaDesk · pruebas de hardware',
-    title: 'Capturas reales de VexaDesk',
-    lead: 'Tomadas el 17/12/2026 desde la compilación de pruebas en Windows 11 (pantalla de 1366×768). VexaDesk todavía no se distribuye con el instalador: estas imágenes muestran lo que funcionó en la prueba, no una promesa de producto terminado.',
+    title: 'Capturas de la versión anterior de VexaDesk (WPF)',
+    lead: 'Tomadas el 17/12/2026 desde la compilación WPF de pruebas en Windows 11 (pantalla de 1366×768). VexaDesk se rehízo sobre Bloom (GPL-3.0) y todavía no tiene capturas nuevas ni se distribuye como producto terminado: estas imágenes muestran lo que funcionó en esa prueba anterior.',
     launcher: {
       title: 'Buscador rápido',
       body: 'Atajo global Ctrl+Alt+Space, favoritos al abrir y búsqueda de apps de escritorio y UWP (Chrome, VS Code, Calculadora, Bloc de notas).',
@@ -24,12 +24,12 @@ const data = {
       body: 'Barra centrada con apps según la botonera activa, panel central con Wi-Fi, Bluetooth, mezclador por app y resumen. El acento sigue al modo (Normal en brasa, Gaming en violeta).',
       captions: ['Panel central + barra', 'Botonera de Chrome', 'Botonera Gamer', 'Otras ventanas'],
     },
-    note: 'Pendiente de esta etapa: capturas de la app Android (no había un celular conectado), captura de la barra de tareas nativa de Windows y videos/clips. No se reemplazan con imágenes generadas.',
+    note: 'VexaDesk está basado en Bloom (GPL-3.0) — github.com/little-systems/bloom. Pendiente: capturas del fork de Bloom, capturas de la app Android (no había un celular conectado), captura de la barra de tareas nativa de Windows y videos/clips. No se reemplazan con imágenes generadas.',
   },
   en: {
     eyebrow: 'VexaDesk · hardware testing',
-    title: 'Real captures from VexaDesk',
-    lead: 'Taken on 2026-12-17 from the test build on Windows 11 (1366×768 display). VexaDesk is not shipped in the installer yet: these images show what worked in the test, not a finished product promise.',
+    title: 'Captures of the previous VexaDesk version (WPF)',
+    lead: 'Taken on 2026-12-17 from the WPF test build on Windows 11 (1366×768 display). VexaDesk was rebuilt on Bloom (GPL-3.0) and has no new captures yet and is not shipped as a finished product: these images show what worked in that earlier test.',
     launcher: {
       title: 'Quick launcher',
       body: 'Global Ctrl+Alt+Space hotkey, favorites on open and search across desktop and UWP apps (Chrome, VS Code, Calculator, Notepad).',
@@ -45,7 +45,7 @@ const data = {
       body: 'Centered bar with apps for the active deck, central panel with Wi-Fi, Bluetooth, per-app mixer and summary. Accent follows the mode (Normal ember, Gaming violet).',
       captions: ['Central panel + bar', 'Chrome deck', 'Gamer deck', 'Other windows'],
     },
-    note: 'Still pending for this stage: Android app captures (no phone was connected), native Windows taskbar capture and video clips. They are not replaced with generated images.',
+    note: 'VexaDesk is based on Bloom (GPL-3.0) — github.com/little-systems/bloom. Still pending: Bloom fork captures, Android app captures (no phone was connected), native Windows taskbar capture and video clips. They are not replaced with generated images.',
   },
 } as const;
 

@@ -893,10 +893,7 @@ fn get_cache_key(path: &str, name: Option<&str>) -> String {
 }
 
 fn get_custom_icons_dir(app: &AppHandle) -> Result<std::path::PathBuf, String> {
-    let dir = app
-        .path()
-        .app_config_dir()
-        .map_err(|e| e.to_string())?
+    let dir = crate::utils::config_dir()
         .join("custom_icons");
     let _ = std::fs::create_dir_all(&dir);
     Ok(dir)
@@ -1361,7 +1358,7 @@ pub fn schedule_icon_cache_save(app: AppHandle) {
         tokio::time::sleep(tokio::time::Duration::from_millis(1000)).await;
         let last = LAST_ICON_SAVE_REQUEST.load(Ordering::Relaxed);
         if now == last || crate::utils::get_now_ms() - last >= 950 {
-            if let Ok(dir) = app.path().app_config_dir() {
+            if let Ok(dir) = Ok::<std::path::PathBuf, String>(crate::utils::config_dir()) {
                 let cache_path = dir.join("icons_cache.json");
                 if let Some(c) = crate::state::ICON_CACHE.get() {
                     let snapshot = if let Ok(lock) = c.lock() {
@@ -1388,7 +1385,7 @@ pub async fn get_app_icon(
     name: Option<String>,
     hwnd: Option<isize>,
 ) -> Result<Option<String>, String> {
-    let cache_dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    let cache_dir = crate::utils::config_dir();
     let cache_path = cache_dir.join("icons_cache.json");
     let cache_key = get_cache_key(&path, name.as_deref());
 
@@ -1630,10 +1627,7 @@ pub async fn get_app_icon(
 
 #[tauri::command]
 pub fn save_pinned_apps(app: AppHandle, apps: Vec<AppInfo>) -> Result<(), String> {
-    let path = app
-        .path()
-        .app_config_dir()
-        .map_err(|e| e.to_string())?
+    let path = crate::utils::config_dir()
         .join("pinned_apps.json");
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
@@ -1645,9 +1639,7 @@ pub fn save_pinned_apps(app: AppHandle, apps: Vec<AppInfo>) -> Result<(), String
 
 #[tauri::command]
 pub async fn load_pinned_apps(app: AppHandle) -> Vec<AppInfo> {
-    let path = app
-        .path()
-        .app_config_dir()
+    let path = Ok::<std::path::PathBuf, String>(crate::utils::config_dir())
         .unwrap_or_default()
         .join("pinned_apps.json");
     if let Ok(content) = std::fs::read_to_string(path) {
@@ -1697,7 +1689,7 @@ pub async fn load_pinned_apps(app: AppHandle) -> Vec<AppInfo> {
 
 #[tauri::command]
 pub async fn clear_icon_cache(app: AppHandle) -> Result<(), String> {
-    let cache_dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    let cache_dir = crate::utils::config_dir();
     let cache_path = cache_dir.join("icons_cache.json");
     let _ = std::fs::remove_file(&cache_path);
     if let Some(c) = ICON_CACHE.get() {
@@ -2744,10 +2736,7 @@ fn re_register_appbars(app: &AppHandle, settings: &HashMap<String, serde_json::V
 
 #[tauri::command]
 pub fn save_setting(app: AppHandle, key: String, value: serde_json::Value) -> Result<(), String> {
-    let path = app
-        .path()
-        .app_config_dir()
-        .map_err(|e| e.to_string())?
+    let path = crate::utils::config_dir()
         .join("settings.json");
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
@@ -2778,7 +2767,7 @@ pub fn save_setting(app: AppHandle, key: String, value: serde_json::Value) -> Re
 
 #[tauri::command]
 pub fn load_settings(app: AppHandle) -> Result<HashMap<String, serde_json::Value>, String> {
-    let path = match app.path().app_config_dir() {
+    let path = match Ok::<std::path::PathBuf, String>(crate::utils::config_dir()) {
         Ok(p) => p.join("settings.json"),
         Err(_) => return Ok(HashMap::new()),
     };
@@ -2794,8 +2783,7 @@ pub fn load_settings(app: AppHandle) -> Result<HashMap<String, serde_json::Value
 /// apart from a missing file since both load as an empty map.
 #[tauri::command]
 pub fn settings_file_readable(app: AppHandle) -> bool {
-    app.path()
-        .app_config_dir()
+    Ok::<std::path::PathBuf, String>(crate::utils::config_dir())
         .ok()
         .and_then(|dir| std::fs::read_to_string(dir.join("settings.json")).ok())
         .is_some_and(|content| {
@@ -3380,10 +3368,7 @@ pub fn get_system_accent_color() -> Result<String, String> {
 
 #[tauri::command]
 pub fn export_settings(app: AppHandle) -> Result<String, String> {
-    let path = app
-        .path()
-        .app_config_dir()
-        .map_err(|e| e.to_string())?
+    let path = crate::utils::config_dir()
         .join("settings.json");
     if let Ok(content) = std::fs::read_to_string(&path) {
         // Validate it's valid JSON before returning
@@ -3410,10 +3395,7 @@ pub fn import_settings(app: AppHandle, settings: String) -> Result<(), String> {
     let imported: HashMap<String, serde_json::Value> =
         serde_json::from_str(&settings).map_err(|e| format!("Invalid JSON: {}", e))?;
 
-    let path = app
-        .path()
-        .app_config_dir()
-        .map_err(|e| e.to_string())?
+    let path = crate::utils::config_dir()
         .join("settings.json");
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
@@ -3458,10 +3440,7 @@ pub fn import_settings(app: AppHandle, settings: String) -> Result<(), String> {
 
 #[tauri::command]
 pub fn reset_settings(app: AppHandle) -> Result<(), String> {
-    let path = app
-        .path()
-        .app_config_dir()
-        .map_err(|e| e.to_string())?
+    let path = crate::utils::config_dir()
         .join("settings.json");
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
@@ -3504,7 +3483,7 @@ pub fn reset_settings(app: AppHandle) -> Result<(), String> {
 pub fn setup_settings_watcher(app: AppHandle) {
     use tauri::Manager;
 
-    let config_dir = match app.path().app_config_dir() {
+    let config_dir = match Ok::<std::path::PathBuf, String>(crate::utils::config_dir()) {
         Ok(p) => p,
         Err(_) => return,
     };

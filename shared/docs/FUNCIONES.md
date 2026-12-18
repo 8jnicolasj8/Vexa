@@ -181,3 +181,23 @@ Probado con un celular ausente (0 dispositivos) y el Core de pruebas en `.tmp/hw
 - ✅/NO PROBADO (implementado después, compilado, sin prueba de hardware todavía): Wi-Fi y Bluetooth con `Windows.Devices.Radios` (encender/apagar con respaldo a ajustes); `TaskbarCreated` para reocultar la barra tras reiniciar Explorer; cierre del panel central al hacer clic fuera; atajo de emergencia `Ctrl+Alt+Shift+T` que cierra VexaDesk.
 - ⚠/NO PROBADO: botón Bandeja (la barra nativa está auto-oculta en esta PC: no se observó cambio visible); pantalla completa oculta isla; monitor secundario; OAuth real de Google; evento `[estimado]` por CPU; instalador.
 - Arreglos de esta prueba: íconos reales (`IShellItemImageFactory` con IID correcto), Apps Paths de registro para `chrome.exe`, `vexadesk.exe` en `IgnoredProcesses`, `context.changed` a VexaDesk sin celulares, acento del modo en la barra.
+
+## VexaDesk basado en Bloom (etapa 04, 2026-12-18)
+
+Fork de Bloom v3.9.2 (Tauri v2 + Rust + React). Estado de verificación de esta etapa:
+
+| Función | Plataforma | Estado | Evidencia | Notas |
+|---|---|---|---|---|
+| Compilación VexaDesk (Release) y tests Rust | PC | ✅ | `cargo test` 16/16; `tsc && vite build` OK; `tauri build --no-bundle` OK | — |
+| Lógica del dock que sigue a la botonera (`boardApps.ts`) | — | ✅ | `bun test scripts/boardApps.test.ts`: 7/7 | Sólo lógica pura. |
+| Core: tests + envío de eventos recientes y `pomodoro.event` | PC | ✅ | `dotnet test`: 36/36 | — |
+| Paridad con Bloom en escritorio (isla, dock, overlay, ajustes) | PC | ⚠ NO PROBADO | compila | No se ejecutó en el escritorio del usuario. |
+| Dock sigue a la botonera / "Otras ventanas" | PC | ⚠ NO PROBADO | test de lógica | Falta prueba con Core y cambios de app reales. |
+| Panel Agentes de IA (`VexaStudio.exe notify`) y alertas | PC | ⚠ NO PROBADO | compila | Falta prueba en pantalla; alertas críticas hasta "Entendido". |
+| Calendario: próximos eventos y alta (Google) | PC | ⚠ NO PROBADO | compila | Falta cuenta real y estado `reauth`. |
+| Pomodoro envía `pomodoro.event` | PC | ⚠ NO PROBADO | compila | — |
+| `VexaDesk.exe --restore-taskbar` y `Ctrl+Alt+Shift+T` | PC | ⚠ NO PROBADO | compila | Falta matar el proceso y reiniciar Explorer. |
+| Exclusión mutua con Bloom y carpeta `%APPDATA%/vexadesk/` | PC | ⚠ NO PROBADO | compila | — |
+| Tema Vexa y acento del modo (F7) | PC | ⚠ NO PROBADO | compila | No se aplica por defecto. |
+| Buscador rápido `Ctrl+Alt+Space` (F8) | PC | ❌ No implementada | — | Opcional, condicionado a medición de memoria. |
+| Memoria en reposo del fork | PC | ⚠ NO PROBADO | — | Pendiente de medir (ver `RENDIMIENTO.md`). |

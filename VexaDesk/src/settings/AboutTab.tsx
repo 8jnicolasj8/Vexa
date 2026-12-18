@@ -1,16 +1,12 @@
-import { Download, RefreshCw, FileDown, Upload } from "lucide-react";
+// Modified for Vexa (2026-12-18).
+// C5 identity and Bloom attribution. C2: the update section is removed.
+import { FileDown, Upload, ExternalLink } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { GithubIcon } from "../icons";
 import { SettingRow } from "./SettingRow";
+import { vt } from "../locales";
 
 interface AboutTabProps {
 	appVersion: string;
-	autoUpdate: boolean;
-	toggleAutoUpdate: () => void;
-	updateStatus: string;
-	updateVersion: string;
-	checkForUpdates: () => void;
-	installUpdate: () => void;
 	exportStatus: string;
 	importStatus: string;
 	handleExportSettings: () => void;
@@ -19,89 +15,61 @@ interface AboutTabProps {
 
 export function AboutTab({
 	appVersion,
-	autoUpdate,
-	toggleAutoUpdate,
-	updateStatus,
-	updateVersion,
-	checkForUpdates,
-	installUpdate,
 	exportStatus,
 	importStatus,
 	handleExportSettings,
 	handleImportSettings
 }: AboutTabProps) {
-	const getUpdateLabel = () => {
-		switch (updateStatus) {
-			case "checking":
-				return "Checking...";
-			case "available":
-				return `Update Available (v${updateVersion})`;
-			case "uptodate":
-				return "Bloom is up to date";
-			case "downloading":
-				return "Downloading Update...";
-			case "installing":
-				return "Installing...";
+	const getExportLabel = () => {
+		switch (exportStatus) {
+			case "exported":
+				return "Settings exported";
 			case "error":
-				return "No updates found";
+				return "Export failed";
 			default:
-				return "Check for Updates";
+				return "Export Settings";
 		}
 	};
 
-	const getUpdateDesc = () =>
-		updateStatus === "available"
-			? "Click to install and restart"
-			: `Currently running v${appVersion}`;
-
-	const getExportLabel = () => {
-		if (exportStatus === "exporting") return "Exporting...";
-		if (exportStatus === "success") return "Exported!";
-		return "Export Settings";
-	};
-
 	const getImportLabel = () => {
-		if (importStatus === "importing") return "Importing...";
-		if (importStatus === "success") return "Imported!";
-		return "Import Settings";
+		switch (importStatus) {
+			case "imported":
+				return "Settings imported";
+			case "error":
+				return "Import failed";
+			default:
+				return "Import Settings";
+		}
 	};
 
 	return (
 		<div className="about-tab-container">
 			<div className="about-header">
-				<img src="/bloom.png" className="about-logo" alt="Bloom Logo" draggable={false} />
-				<h1 className="about-title">Bloom</h1>
+				<img src="/bloom.png" className="about-logo" alt="VexaDesk" draggable={false} />
+				<h1 className="about-title">VexaDesk</h1>
 				<p className="about-version">Version {appVersion}</p>
+				<p className="about-credit">{vt("about.basedOn")}</p>
 				<p className="about-credit">
-					Made with <span className="about-heart">❤️</span> by{" "}
 					<button
 						className="about-author"
-						onClick={() => openUrl("https://github.com/SehajveerSingh2005")}
-						title="sehaz on GitHub"
+						onClick={() => openUrl("https://github.com/little-systems/bloom")}
+						title="Bloom on GitHub"
 					>
-						<GithubIcon size={12} />
-						<span>sehaz</span>
+						<ExternalLink size={12} />
+						<span>{vt("about.upstream")}</span>
 					</button>
 				</p>
-			</div>
-
-			<div className="setting-group-label">Software Updates</div>
-			<div className="setting-group">
-				<SettingRow icon={Download} label="Auto Update" desc="Update automatically on startup">
-					<label className="toggle-switch">
-						<input type="checkbox" checked={autoUpdate} onChange={toggleAutoUpdate} />
-						<span className="slider"></span>
-					</label>
-				</SettingRow>
-
-				<SettingRow
-					icon={RefreshCw}
-					label={getUpdateLabel()}
-					desc={getUpdateDesc()}
-					action
-					divider={false}
-					onClick={() => (updateStatus === "available" ? installUpdate() : checkForUpdates())}
-				/>
+				<p className="about-credit">
+					<button
+						className="about-author"
+						onClick={() => openUrl("https://github.com/8jnicolasj8/Vexa")}
+						title="Vexa source code"
+					>
+						<ExternalLink size={12} />
+						<span>{vt("about.source")}</span>
+					</button>
+				</p>
+				<p className="about-credit">{vt("about.updatesOff")}</p>
 			</div>
 
 			<div className="setting-group-label setting-group-label--spaced">Data</div>
@@ -122,7 +90,6 @@ export function AboutTab({
 					onClick={handleImportSettings}
 				/>
 			</div>
-
 		</div>
 	);
 }

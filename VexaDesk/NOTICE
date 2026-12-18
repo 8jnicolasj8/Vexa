@@ -1,0 +1,13 @@
+VexaDesk
+Copyright (C) 2026 Vexa
+
+VexaDesk está basado en Bloom (GPL-3.0):
+  https://github.com/little-systems/bloom
+  Tag v3.9.2 — commit 769673eea721f60c11a07b8d694f264091b73565
+
+Este programa es software libre: podés redistribuirlo y/o modificarlo bajo los
+términos de la Licencia Pública General de GNU versión 3 publicada por la Free
+Software Foundation. Ver el archivo LICENSE.
+
+El código de VexaDesk se distribuye bajo GPL-3.0 en:
+  https://github.com/8jnicolasj8/Vexa
