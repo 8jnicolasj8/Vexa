@@ -103,21 +103,25 @@ export function useVexa() {
 
 	useEffect(() => {
 		let disposed = false;
-		let cleanups: Array<() => void> = [];
+		let gotEvent = false;
 		const unlisteners: Array<Promise<() => void>> = [];
 
+		// The initial snapshot can arrive after a live event; do not overwrite it.
 		vexaGetState().then((next) => {
-			if (!disposed) setState(next);
+			if (!disposed && !gotEvent) setState(next);
 		});
 
 		unlisteners.push(
 			listen<VexaState>("vexa-state", (event) => {
-				if (!disposed) setState({ ...EMPTY_STATE, ...event.payload });
+				if (disposed) return;
+				gotEvent = true;
+				setState({ ...EMPTY_STATE, ...event.payload });
 			})
 		);
 		unlisteners.push(
 			listen<VexaContext>("vexa-context", (event) => {
 				if (disposed) return;
+				gotEvent = true;
 				setState((prev) => ({
 					...prev,
 					context: event.payload,
@@ -129,6 +133,7 @@ export function useVexa() {
 		unlisteners.push(
 			listen<VexaAgentEvent>("vexa-agent-event", (event) => {
 				if (disposed) return;
+				gotEvent = true;
 				setState((prev) => {
 					const exists = prev.agents.some(
 						(a) =>
@@ -144,6 +149,7 @@ export function useVexa() {
 		unlisteners.push(
 			listen<VexaCalendarState>("vexa-calendar", (event) => {
 				if (disposed) return;
+				gotEvent = true;
 				setState((prev) => ({
 					...prev,
 					calendar: { ...event.payload, events: event.payload.events ?? [] }
@@ -153,6 +159,7 @@ export function useVexa() {
 		unlisteners.push(
 			listen<VexaAlert>("vexa-alert", (event) => {
 				if (disposed) return;
+				gotEvent = true;
 				setState((prev) => ({ ...prev, alert: event.payload }));
 			})
 		);
@@ -160,8 +167,6 @@ export function useVexa() {
 		return () => {
 			disposed = true;
 			unlisteners.forEach((p) => p.then((fn) => fn()).catch(() => {}));
-			cleanups = [];
-			cleanups.forEach((fn) => fn());
 		};
 	}, []);
 

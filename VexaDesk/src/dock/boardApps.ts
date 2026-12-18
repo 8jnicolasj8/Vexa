@@ -19,7 +19,6 @@ export interface BoardAppsOptions<T extends DockAppLike> {
 	taskbarApps: string[] | null | undefined;
 	pinnedApps: T[];
 	activeApps: T[];
-	healthy?: boolean; // optional flag to force pinned mode (e.g. disconnected)
 }
 
 export interface BoardAppsResult<T extends DockAppLike> {
@@ -35,21 +34,13 @@ function norm(value: string): string {
 function matches(app: DockAppLike, wanted: string): boolean {
 	const w = norm(wanted);
 	if (!w) return false;
-	if (norm(app.path) === w) return true;
-	if (app.executable && norm(app.executable) === w) return true;
-	if (app.name && norm(app.name) === w) return true;
-	// A path entry may omit ".exe" or the full folder.
 	const appPath = norm(app.path);
 	const exe = app.executable ? norm(app.executable) : "";
 	const file = appPath.split("/").pop() || "";
-	return (
-		!!w &&
-		(w === appPath ||
-			(w === file && file.length > 0) ||
-			(!!exe && w === exe) ||
-			(!!file && `${w}.exe` === file) ||
-			(!!w && `${w}.exe` === exe))
-	);
+	const name = app.name ? norm(app.name) : "";
+	if (w === appPath || w === exe || w === name || (!!file && w === file)) return true;
+	// A path entry may omit ".exe" or the full folder.
+	return (!!file && `${w}.exe` === file) || (!!exe && `${w}.exe` === exe);
 }
 
 /**
@@ -66,7 +57,6 @@ export function resolveDockApps<T extends DockAppLike>(
 	const shouldFollow =
 		options.enabled &&
 		options.followBoard &&
-		options.healthy !== false &&
 		Array.isArray(options.taskbarApps) &&
 		options.taskbarApps.length > 0;
 

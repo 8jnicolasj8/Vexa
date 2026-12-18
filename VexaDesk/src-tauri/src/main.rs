@@ -20,6 +20,10 @@ use crate::services::*;
 use crate::state::*;
 use crate::utils::*;
 
+// C4: VexaDesk holds Bloom's single-instance mutex while it runs, so Bloom
+// refuses to start next to VexaDesk (two docks would fight over the taskbar).
+static BLOOM_GUARD_MUTEX_HANDLE: std::sync::OnceLock<isize> = std::sync::OnceLock::new();
+
 unsafe extern "system" fn ctrl_handler(ctrl_type: u32) -> BOOL {
     if ctrl_type == CTRL_C_EVENT || ctrl_type == CTRL_BREAK_EVENT || ctrl_type == CTRL_CLOSE_EVENT {
         set_taskbar_visibility(true, true);
@@ -49,17 +53,18 @@ fn main() {
         };
 
         // If Bloom is running, two docks would fight over the taskbar: warn and exit.
+        // If it is not, VexaDesk keeps that mutex open so Bloom cannot start later.
         let bloom_mutex_name: Vec<u16> = "BloomSingleInstance"
             .encode_utf16()
             .chain(std::iter::once(0))
             .collect();
         let bloom_handle =
             CreateMutexW(None, false, windows::core::PCWSTR(bloom_mutex_name.as_ptr())).ok();
-        let bloom_running = GetLastError().0 == 183;
-        if let Some(h) = bloom_handle {
-            let _ = CloseHandle(h);
-        }
+        let bloom_running = bloom_handle.is_some() && GetLastError().0 == 183;
         if bloom_running {
+            if let Some(h) = bloom_handle {
+                let _ = CloseHandle(h);
+            }
             use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONWARNING, MB_OK};
             let text: Vec<u16> = "VexaDesk no puede iniciar mientras Bloom esté en ejecución.\r\nCerrá Bloom y volvé a intentar."
                 .encode_utf16()
@@ -76,6 +81,9 @@ fn main() {
                 MB_OK | MB_ICONWARNING,
             );
             return;
+        }
+        if let Some(h) = bloom_handle {
+            let _ = BLOOM_GUARD_MUTEX_HANDLE.set(h.0 as isize);
         }
 
         let mutex_name: Vec<u16> = "VexaDeskSingleInstance"
@@ -213,7 +221,7 @@ fn main() {
             vexa::vexa_confirm_alert
         ])
         .setup(|app| {
-            init_taskbar_marker(app.handle());
+            init_taskbar_marker();
             // C3: import settings and pinned apps from an existing Bloom install.
             crate::utils::import_from_bloom_if_needed();
             // Populate the settings cache before anything else: a webview can

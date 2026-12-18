@@ -88,8 +88,7 @@ pub fn import_from_bloom_if_needed() {
 }
 
 /// Point the crash-recovery marker at this user's app config dir (called from setup).
-pub fn init_taskbar_marker(app: &tauri::AppHandle) {
-    let _ = app;
+pub fn init_taskbar_marker() {
     let _ = TASKBAR_MARKER.set(config_dir().join("taskbar_hidden.flag"));
 }
 

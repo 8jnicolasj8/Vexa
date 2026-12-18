@@ -42,7 +42,7 @@ fn handle_message(app: &AppHandle, text: &str) {
         }
         "agent.event" => {
             if let Ok(evt) = serde_json::from_value::<AgentEvent>(data) {
-                if let Ok(mut guard) = VEXA_STATE.lock() {
+                let inserted = if let Ok(mut guard) = VEXA_STATE.lock() {
                     let duplicate = guard
                         .agents
                         .iter()
@@ -51,8 +51,13 @@ fn handle_message(app: &AppHandle, text: &str) {
                         guard.agents.insert(0, evt.clone());
                         guard.agents.truncate(MAX_AGENTS);
                     }
+                    !duplicate
+                } else {
+                    false
+                };
+                if inserted {
+                    emit_agent(app, &evt);
                 }
-                emit_agent(app, &evt);
             }
         }
         "calendar.state" => {
@@ -66,18 +71,6 @@ fn handle_message(app: &AppHandle, text: &str) {
                 guard.alert = Some(data.clone());
             }
             emit_alert(app, &data);
-        }
-        "state.update" => {
-            if let Some(key) = data.get("key").and_then(|v| v.as_str()) {
-                if key == "bloom-vexa-enabled" {
-                    if let Some(value) = data.get("value").and_then(|v| v.as_str()) {
-                        if let Ok(mut guard) = VEXA_STATE.lock() {
-                            guard.enabled = value == "true";
-                        }
-                        emit_state(app);
-                    }
-                }
-            }
         }
         _ => {}
     }
@@ -121,9 +114,7 @@ fn run_session(
 
     loop {
         while let Ok(command) = rx.try_recv() {
-            if send_text(&mut ws, &command).is_err() {
-                return Ok(());
-            }
+            send_text(&mut ws, &command)?;
         }
         match ws.read() {
             Ok(tungstenite::Message::Text(text)) => handle_message(app, text.as_str()),
@@ -161,36 +152,28 @@ pub fn run(app: AppHandle) {
     let (tx, rx) = mpsc::channel::<String>();
     let _ = VEXA_TX.set(tx);
 
-    let Some(token_value) = token::resolve_token() else {
-        if let Ok(mut guard) = VEXA_STATE.lock() {
-            guard.connection = "unavailable".into();
-            guard.enabled = false;
-        }
-        emit_state(&app);
-        // No token: behave like Bloom. Keep draining commands without errors.
-        while rx.recv_timeout(Duration::from_secs(60)).is_ok() {}
-        return;
-    };
-
     let mut backoff = Duration::from_secs(1);
     loop {
-        set_connection("connecting", true);
+        // Retry the token on every pass: the Core may start after VexaDesk
+        // (for example when VexaDesk autostarts at login).
+        let Some(token_value) = token::resolve_token() else {
+            set_connection("unavailable", false);
+            emit_state(&app);
+            // No token: behave like Bloom. Drain commands and check again later.
+            let _ = rx.recv_timeout(Duration::from_secs(2));
+            while rx.try_recv().is_ok() {}
+            continue;
+        };
+        set_connection("connecting", false);
         emit_state(&app);
         let result = run_session(&app, &token_value, &rx);
-        if let Ok(mut guard) = VEXA_STATE.lock() {
-            guard.connection = if token::resolve_token().is_some() {
-                "connecting".into()
-            } else {
-                "unavailable".into()
-            };
-        }
+        let has_token = token::resolve_token().is_some();
+        set_connection(if has_token { "connecting" } else { "unavailable" }, false);
         emit_state(&app);
-        match result {
-            Ok(()) => backoff = Duration::from_secs(1),
-            Err(_) => {
-                backoff = (backoff * 2).min(Duration::from_secs(30));
-            }
-        }
-        std::thread::sleep(backoff.min(Duration::from_secs(5)));
+        backoff = match result {
+            Ok(()) => Duration::from_secs(1),
+            Err(_) => (backoff * 2).min(Duration::from_secs(5)),
+        };
+        std::thread::sleep(backoff);
     }
 }

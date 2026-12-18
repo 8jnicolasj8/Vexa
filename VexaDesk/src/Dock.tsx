@@ -569,7 +569,6 @@ const Dock = memo(function Dock() {
 	const closeMenu = () => {
 		setContextMenu(null);
 		setActiveSubmenu(null);
-		setOtherOpen(false);
 		invoke("set_menu_open", { open: false, rect: null }).catch(() => {});
 	};
 
@@ -614,11 +613,17 @@ const Dock = memo(function Dock() {
 					vexa.connection === "connected" ? vexa.context : null
 				),
 				pinnedApps,
-				activeApps,
-				healthy: vexa.connection === "connected"
+				activeApps
 			}),
 		[vexaEnabled, vexaFollowBoard, vexa.context, vexa.connection, pinnedApps, activeApps]
 	);
+
+	// Close the "Other windows" popup when it is no longer valid.
+	useEffect(() => {
+		if (otherOpen && (boardResult.mode !== "board" || boardResult.otherWindows.length === 0)) {
+			setOtherOpen(false);
+		}
+	}, [otherOpen, boardResult]);
 
 	const dockItems = useMemo(() => {
 		const runningMap = new Map();
@@ -699,9 +704,7 @@ const Dock = memo(function Dock() {
 				? boardResult.items.map((p) => ({
 						...p,
 						is_pinned: true,
-						is_running: !!p.is_running,
-						hwnd: p.hwnd,
-						all_hwnds: p.all_hwnds
+						is_running: !!p.is_running
 					}))
 				: pinnedApps.map((p) => {
 						const running = findRunningApp(p);

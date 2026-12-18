@@ -802,7 +802,9 @@ function App() {
 	// F3: `bloom-vexa-enabled` defaults to true when the Core token exists.
 	useEffect(() => {
 		if (vexa.connection === "connected" && localStorage.getItem("bloom-vexa-enabled") === null) {
+			localStorage.setItem("bloom-vexa-enabled", "true");
 			setSettingsVexaEnabled(true);
+			invoke("save_setting", { key: "bloom-vexa-enabled", value: "true" }).catch(() => {});
 		}
 	}, [vexa.connection]);
 	const [settingsCalendarEnabled, setSettingsCalendarEnabled] = useState(
@@ -1084,18 +1086,44 @@ function App() {
 
 	// Vexa alerts: reveal the notch and auto-dismiss non-critical alerts.
 	const vexaAlertShownRef = useRef<string | null>(null);
+	const vexaAlertTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	useEffect(() => {
-		const alert = settingsVexaAlerts && vexa.connection === "connected" ? vexa.alert : null;
+		const alert =
+			settingsVexaEnabled &&
+			settingsVexaAlerts &&
+			vexa.connection === "connected" &&
+			vexa.alert &&
+			vexa.alert.banner !== false
+				? vexa.alert
+				: null;
 		if (!alert) return;
 		const key = `${alert.alertId}:${alert.text}`;
 		if (vexaAlertShownRef.current === key) return;
 		vexaAlertShownRef.current = key;
 		if (notchMode === "peek") triggerEventPeek(6000);
+		if (vexaAlertTimerRef.current) clearTimeout(vexaAlertTimerRef.current);
+		vexaAlertTimerRef.current = null;
 		if (alert.severity !== "critical") {
-			const timer = setTimeout(() => vexa.dismissAlert(), 6000);
-			return () => clearTimeout(timer);
+			vexaAlertTimerRef.current = setTimeout(() => {
+				vexaAlertTimerRef.current = null;
+				vexa.dismissAlert();
+			}, 6000);
 		}
-	}, [vexa.alert, vexa.connection, settingsVexaAlerts, notchMode, triggerEventPeek, vexa.dismissAlert]);
+	}, [
+		vexa.alert,
+		vexa.connection,
+		settingsVexaEnabled,
+		settingsVexaAlerts,
+		notchMode,
+		triggerEventPeek,
+		vexa.dismissAlert
+	]);
+	useEffect(
+		() => () => {
+			if (vexaAlertTimerRef.current) clearTimeout(vexaAlertTimerRef.current);
+		},
+		[]
+	);
 
 	// F7: optional accent colour follows the active mode.
 	useEffect(() => {
@@ -1157,7 +1185,9 @@ function App() {
 			if (m === "calendar" && !settingsCalendarEnabled) return false;
 			return true;
 		});
-		if (settingsVexaAgents) availableModes.push("agents");
+		if (settingsVexaAgents && settingsVexaEnabled && vexa.connection === "connected") {
+			availableModes.push("agents");
+		}
 
 		// The announcement card is closed explicitly, not cycled away.
 		if (bloomMode === "announcement") return;
@@ -1408,6 +1438,16 @@ function App() {
 	}, [settingsCalendarEnabled, bloomMode]);
 
 	// Reset bloom mode when music mode setting is disabled
+	// Leave the Vexa agents panel when Vexa is disabled or disconnected.
+	useEffect(() => {
+		if (
+			bloomMode === "agents" &&
+			(!settingsVexaEnabled || !settingsVexaAgents || vexa.connection !== "connected")
+		) {
+			setBloomMode("status");
+		}
+	}, [bloomMode, settingsVexaEnabled, settingsVexaAgents, vexa.connection]);
+
 	useEffect(() => {
 		if (!settingsMusicModeEnabled && bloomMode === "music") {
 			setBloomMode("status");
@@ -1998,9 +2038,13 @@ function App() {
 
 	return (
 		<div className="screen" style={{ overflow: "hidden" }}>
-			{settingsVexaAlerts && vexa.connection === "connected" && vexa.alert && (
-				<VexaAlertBanner state={vexa} onDismiss={vexa.dismissAlert} />
-			)}
+			{settingsVexaEnabled &&
+				settingsVexaAlerts &&
+				vexa.connection === "connected" &&
+				vexa.alert &&
+				vexa.alert.banner !== false && (
+					<VexaAlertBanner state={vexa} onDismiss={vexa.dismissAlert} />
+				)}
 			{/* Screen Corners (Top) */}
 			<AnimatePresence>
 				{isVisible && settingsCornersEnabled && (
@@ -2940,12 +2984,14 @@ function App() {
 										>
 											<div className="calendar-column">
 												<Calendar />
-												{settingsVexaCalendarEvents && (
-													<VexaCalendarSection
-														connection={vexa.connection}
-														calendar={vexa.calendar}
-													/>
-												)}
+														{settingsVexaEnabled &&
+															settingsVexaCalendarEvents &&
+															vexa.connection === "connected" && (
+																<VexaCalendarSection
+																	connection={vexa.connection}
+																	calendar={vexa.calendar}
+																/>
+															)}
 											</div>
 
 											<div className="timer-column">
