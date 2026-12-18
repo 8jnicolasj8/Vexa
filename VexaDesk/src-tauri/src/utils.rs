@@ -110,10 +110,19 @@ fn parse_marker_state(contents: &str) -> Option<i32> {
 
 // Modified for Vexa (2026-12-18).
 /// CLI entry for `VexaDesk.exe --restore-taskbar` and the emergency hotkey:
-/// points the marker at the VexaDesk data folder and restores the taskbar.
+/// restores the taskbar only if VexaDesk left the crash marker behind.
 pub fn restore_taskbar_cli() {
-    let _ = TASKBAR_MARKER.set(config_dir().join("taskbar_hidden.flag"));
-    let saved = std::fs::read_to_string(config_dir().join("taskbar_hidden.flag"))
+    restore_taskbar_from_marker(&config_dir().join("taskbar_hidden.flag"));
+}
+
+/// Restores the taskbar from a marker file. Returns false without touching
+/// the Windows taskbar when the marker does not exist.
+fn restore_taskbar_from_marker(marker: &std::path::Path) -> bool {
+    if !marker.exists() {
+        return false;
+    }
+    let _ = TASKBAR_MARKER.set(marker.to_path_buf());
+    let saved = std::fs::read_to_string(marker)
         .ok()
         .and_then(|contents| parse_marker_state(&contents));
     if let Some(state) = saved {
@@ -121,6 +130,7 @@ pub fn restore_taskbar_cli() {
     }
     crate::state::SHUTTING_DOWN.store(false, std::sync::atomic::Ordering::Relaxed);
     set_taskbar_visibility(true, true);
+    true
 }
 
 /// Restores the native taskbar after a previous session died with it hidden.
@@ -950,6 +960,18 @@ pub fn capture_hwnd_to_base64(hwnd: HWND, max_width: u32, max_height: u32) -> Op
 #[cfg(test)]
 mod tests {
     use super::{expand_env_vars, marker_contents, parse_marker_state};
+
+    #[test]
+    fn restore_without_marker_does_not_touch_the_taskbar() {
+        // No Windows calls and no windows: only checks the marker gate.
+        let dir = std::env::temp_dir().join(format!("vexadesk-marker-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let marker = dir.join("taskbar_hidden.flag");
+        assert!(!super::restore_taskbar_from_marker(&marker));
+        assert!(!marker.exists(), "restore must not create the marker");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn taskbar_marker_round_trips_the_original_state() {

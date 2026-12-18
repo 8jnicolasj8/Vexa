@@ -134,7 +134,9 @@ internal sealed class DeskSupervisor : IDisposable
                 Arguments = "--restore-taskbar",
                 CreateNoWindow = true
             });
-            restore?.WaitForExit(2000);
+            // Wait until the restore process exits so the caller does not
+            // continue (or the Core does not quit) with the taskbar still hidden.
+            restore?.WaitForExit();
         }
         catch { }
     }
@@ -148,14 +150,14 @@ internal sealed class DeskSupervisor : IDisposable
 
     private void OnProcessExited(Process process)
     {
-        // The taskbar must come back even if VexaDesk crashed.
-        RestoreViaDesk();
-        TaskbarRecovery.Restore(_dataDir);
         lock (_lock)
         {
             if (!ReferenceEquals(_process, process)) return;
             _process = null;
         }
+        // The taskbar must come back even if VexaDesk crashed.
+        RestoreViaDesk();
+        TaskbarRecovery.Restore(_dataDir);
         if (_desired && !_disposed)
         {
             // A normal exit requested by the user stops the watch; a crash retries.
@@ -183,7 +185,10 @@ internal sealed class DeskSupervisor : IDisposable
         _disposed = true;
         _timer?.Dispose();
         _timer = null;
-        try { if (_process is { HasExited: false }) _process.Kill(entireProcessTree: true); } catch { }
+        Process? process;
+        lock (_lock) { process = _process; _process = null; }
+        try { if (process is { HasExited: false }) process.Kill(entireProcessTree: true); } catch { }
+        RestoreViaDesk();
         TaskbarRecovery.Restore(_dataDir);
     }
 }
