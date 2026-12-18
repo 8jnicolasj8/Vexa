@@ -58,7 +58,7 @@ function resolveStartIcon(startIcon: string): string {
 	if (startIcon === "bloom-biscuit") return "/bloom-biscuit.png";
 	if (startIcon === "windows") return "/windows.png";
 	if (startIcon.startsWith("custom:")) return startIcon.slice("custom:".length);
-	return "/bloom.png";
+	return "/vexadesk.png";
 }
 
 // Stable module-level constants so object references never change between renders,
@@ -1413,7 +1413,7 @@ const Dock = memo(function Dock() {
 								onMouseEnter={() => setActiveSubmenu("bloom")}
 								onMouseLeave={() => setActiveSubmenu(null)}
 							>
-								Bloom Options
+								VexaDesk Options
 								<span className="submenu-arrow">▶</span>
 								<div className="submenu">
 									<div
@@ -1426,7 +1426,7 @@ const Dock = memo(function Dock() {
 										Open Settings
 									</div>
 									<div className="menu-item" onClick={() => invoke("restart_bloom")}>
-										Restart Bloom
+										Restart VexaDesk
 									</div>
 									<div
 										className="menu-item"
@@ -1439,7 +1439,7 @@ const Dock = memo(function Dock() {
 									</div>
 									<div className="menu-divider" />
 									<div className="menu-item quit" onClick={() => invoke("quit_bloom")}>
-										Quit Bloom
+										Quit VexaDesk
 									</div>
 								</div>
 							</div>
@@ -1479,7 +1479,7 @@ const Dock = memo(function Dock() {
 								onMouseEnter={() => setActiveSubmenu("bloom")}
 								onMouseLeave={() => setActiveSubmenu(null)}
 							>
-								Bloom Options
+								VexaDesk Options
 								<span className="submenu-arrow">▶</span>
 								<div className="submenu">
 									<div
@@ -1492,7 +1492,7 @@ const Dock = memo(function Dock() {
 										Open Settings
 									</div>
 									<div className="menu-item" onClick={() => invoke("restart_bloom")}>
-										Restart Bloom
+										Restart VexaDesk
 									</div>
 									<div
 										className="menu-item"
@@ -1505,7 +1505,7 @@ const Dock = memo(function Dock() {
 									</div>
 									<div className="menu-divider" />
 									<div className="menu-item quit" onClick={() => invoke("quit_bloom")}>
-										Quit Bloom
+										Quit VexaDesk
 									</div>
 								</div>
 							</div>

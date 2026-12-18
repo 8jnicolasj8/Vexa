@@ -121,4 +121,4 @@ Vexa/
 
 ## 📄 Licencia
 
-Este proyecto está bajo la Licencia MIT. Consultá el archivo [LICENSE](LICENSE) para más detalles.
+Todo Vexa (Core, Vexa Studio, VexaDeck, VexaDesk, la landing y la documentación) está bajo la **GNU General Public License v3.0** (`GPL-3.0-only`). VexaDesk es un fork de [Bloom](https://github.com/little-systems/bloom) v3.9.2 bajo la misma licencia; los cambios y la atribución están en [`VexaDesk/UPSTREAM.md`](VexaDesk/UPSTREAM.md) y [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Consultá [LICENSE](LICENSE) para el texto completo.

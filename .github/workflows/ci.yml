@@ -37,6 +37,15 @@ jobs:
       - name: Build .NET Server Solution
         run: dotnet build Vexa-Studio/src/VexaDeck.Server/VexaDeck.Server.csproj -c Release
 
+      # VexaDesk (Tauri v2) se compila dentro de build.ps1; necesita Bun y Rust.
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
       - name: Run Build & Packaging Script
         shell: powershell
         run: |

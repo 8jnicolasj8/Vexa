@@ -2,6 +2,7 @@
   "name": "vexadeck-studio",
   "private": true,
   "version": "2.0.0",
+  "license": "GPL-3.0-only",
   "description": "VexaDeck Studio — panel de escritorio para configurar la app Android",
   "type": "module",
   "scripts": {

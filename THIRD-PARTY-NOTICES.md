@@ -1,6 +1,10 @@
 # Third-Party Software Notices and Licenses
 
-VexaDeck uses the following open source libraries and components:
+## Licencia del proyecto
+
+Todo el monorepo Vexa (Core, Vexa Studio, VexaDeck, VexaDesk, la landing y la documentación) se distribuye bajo **GNU General Public License v3.0** (`GPL-3.0-only`). Ver `LICENSE` en la raíz y en `Vexa-Studio/`, `VexaDeck/`, `VexaDesk/` y `Vexa-Landing/`.
+
+VexaDeck usa las siguientes bibliotecas y componentes de terceros:
 
 ---
 
@@ -70,7 +74,8 @@ VexaDeck uses the following open source libraries and components:
 # VexaDesk (fork de Bloom)
 
 VexaDesk (carpeta `VexaDesk/`) está basado en **Bloom v3.9.2**, publicado bajo
-**GPL-3.0-only** — https://github.com/little-systems/bloom
+**GPL-3.0-only** — https://github.com/little-systems/bloom — y se distribuye bajo
+la misma licencia que el resto de Vexa.
 
 - **Licencia**: GNU General Public License v3.0 (GPL-3.0-only)
 - **Uso**: base completa de VexaDesk (isla, dock/barra propia, overlay y ajustes).

@@ -62,4 +62,4 @@ The script compiles the web client, publishes the self-contained .NET server, an
 
 ## 📄 License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+All of Vexa (Core, Vexa Studio, VexaDeck, VexaDesk, the landing site and the documentation) is licensed under the **GNU General Public License v3.0** (`GPL-3.0-only`). VexaDesk is a fork of [Bloom](https://github.com/little-systems/bloom) v3.9.2 under the same license; changes and attribution are listed in [`VexaDesk/UPSTREAM.md`](VexaDesk/UPSTREAM.md) and [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). See [LICENSE](LICENSE) for the full text.

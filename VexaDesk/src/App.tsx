@@ -2846,7 +2846,7 @@ function App() {
 														e.stopPropagation();
 														openSettingsWindow();
 													}}
-													title="Bloom Settings"
+													title="VexaDesk Settings"
 												>
 													<SettingsIcon />
 												</button>
@@ -2856,7 +2856,7 @@ function App() {
 														e.stopPropagation();
 														invoke("restart_bloom");
 													}}
-													title="Restart Bloom"
+													title="Restart VexaDesk"
 												>
 													<ReloadIcon />
 												</button>

@@ -349,7 +349,7 @@ El documento `VEXA_04_VEXADESK_BASADO_EN_BLOOM.md` reemplaza a `VEXA_02_VEXADESK
 El README de Bloom enlazaba a `SehajveerSingh2005/bloom`, pero el encabezado y el remoto de subtree es `little-systems/bloom`; ambos responden con los mismos commits. Se fijó el tag `v3.9.2` (`769673eea721f60c11a07b8d694f264091b73565`). Registrado en `VexaDesk/UPSTREAM.md`.
 
 ### Licencia
-`VexaDesk/` queda bajo GPL-3.0 con `LICENSE` y avisos de copyright intactos. El resto del monorepo (Core, Studio, VexaDeck, Landing) se comunica con VexaDesk solo por WebSocket local. **Pregunta abierta para el usuario: elegir la licencia del resto del monorepo** (la opción simple es GPL-3.0 para todo Vexa). Hasta que lo decida, no se mezcla código entre carpetas.
+`VexaDesk/` queda bajo GPL-3.0 con `LICENSE` y avisos de copyright intactos. El resto del monorepo (Core, Studio, VexaDeck, Landing) se comunica con VexaDesk solo por WebSocket local. La licencia del resto del monorepo la decidió el usuario el 2026-12-18: **GPL-3.0-only para todo Vexa** (ver la sección siguiente).
 
 ### Decisiones de implementación
 - **Carpeta de datos (C3):** `utils::config_dir()` devuelve `%APPDATA%/vexadesk/` y reemplaza todas las llamadas a `app.path().app_config_dir()`. Al arrancar se copian `settings.json` y `pinned_apps.json` de `%APPDATA%/bloom/` si faltan; no se borra nada de Bloom.
@@ -362,3 +362,14 @@ El README de Bloom enlazaba a `SehajveerSingh2005/bloom`, pero el encabezado y e
 - **F7:** preajuste "Tema Vexa" en Ajustes → Apariencia (modo `custom`, `#FF7A3D`, opacidad 0.85, saturación 0.55, brillo 0.12; no se aplica por defecto). `bloom-vexa-accent-follow-mode` aplica `--bloom-accent` solo mientras está activo.
 - **F8** (buscador) no se implementó: es opcional y requiere medición de memoria previa.
 - **Landing:** las capturas de VexaDesk de la etapa 03 son del build WPF anterior; se rotulan como versión anterior y la tarjeta de VexaDesk dice "Basado en Bloom (GPL-3.0)" con enlace. No hay capturas nuevas del fork todavía.
+
+## 2026-12-18 — Licencia definitiva: GPL-3.0-only para todo Vexa (decisión del usuario)
+
+El usuario decidió que **todo el monorepo Vexa** (Core, Vexa Studio, VexaDeck, VexaDesk, Vexa-Landing, `shared/` y documentación) se distribuya bajo **GPL-3.0-only**, igual que VexaDesk (fork de Bloom v3.9.2).
+
+- `LICENSE` en la raíz reemplaza al texto MIT anterior por la GPL-3.0 completa (misma copia que `VexaDesk/LICENSE`).
+- Se agregó `LICENSE` (GPL-3.0) en `Vexa-Studio/`, `VexaDeck/` y `Vexa-Landing/`; `VexaDesk/LICENSE` y los avisos de copyright de Bloom quedan intactos.
+- `package.json` de Studio, la PWA, la landing y la app móvil heredada declaran `"license": "GPL-3.0-only"`.
+- `README.md` y `README.en.md` indican GPL-3.0-only para todo Vexa; `THIRD-PARTY-NOTICES.md` lo declara arriba de la lista de terceros.
+- La atribución a Bloom (GPL-3.0) se mantiene en la documentación, la landing y Acerca de.
+- Cambio de marca en la app: los textos visibles para el usuario de VexaDesk que decían "Bloom" pasan a "VexaDesk" (títulos, menús del dock, Ajustes, diálogos, icono por defecto). La documentación sigue nombrando a Bloom.

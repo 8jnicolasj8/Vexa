@@ -66,6 +66,11 @@ $deskRelease = Join-Path $repoRoot "VexaDesk\src-tauri\target\release\vexadesk.e
 if (-not (Test-Path $deskRelease)) {
     Push-Location (Join-Path $repoRoot "VexaDesk")
     try {
+        if (-not (Get-Command bun -ErrorAction SilentlyContinue)) { throw "Bun no está instalado; no se puede compilar VexaDesk." }
+        if (-not (Test-Path "node_modules")) {
+            bun install --frozen-lockfile
+            if ($LASTEXITCODE -ne 0) { throw "VexaDesk bun install failed." }
+        }
         & bun x tauri build --no-bundle
         if ($LASTEXITCODE -ne 0) { throw "VexaDesk tauri build failed." }
     } finally { Pop-Location }
@@ -74,6 +79,7 @@ if (Test-Path $deskRelease) {
     $deskPublish = Join-Path $repoRoot "VexaDesk\bin\publish"
     New-Item -ItemType Directory -Force -Path $deskPublish | Out-Null
     Copy-Item $deskRelease (Join-Path $deskPublish "VexaDesk.exe") -Force
+    Copy-Item $deskRelease (Join-Path $distDir "VexaDesk.exe") -Force
 } else {
     Write-Host "  Aviso: no se encontró VexaDesk.exe; el instalador se genera sin el componente opcional." -ForegroundColor DarkYellow
 }
@@ -168,7 +174,8 @@ foreach ($name in $checksumNames) {
 }
 if ($checksumLines.Count -eq 0) { throw "No se generaron artefactos para calcular el SHA-256." }
 $checksumFile = Join-Path $distDir "SHA256SUMS.txt"
-$checksumLines | Set-Content -Path $checksumFile -Encoding ascii
+# LF para que `sha256sum -c` funcione en Linux y Git Bash.
+[System.IO.File]::WriteAllText($checksumFile, (($checksumLines -join "`n") + "`n"), [System.Text.Encoding]::ASCII)
 Write-Host "  -> Checksums written to: $checksumFile" -ForegroundColor Green
 
 Write-Host "`n=============================================" -ForegroundColor Green

@@ -45,7 +45,7 @@ export function AboutTab({
 	return (
 		<div className="about-tab-container">
 			<div className="about-header">
-				<img src="/bloom.png" className="about-logo" alt="VexaDesk" draggable={false} />
+				<img src="/vexadesk.png" className="about-logo" alt="VexaDesk" draggable={false} />
 				<h1 className="about-title">VexaDesk</h1>
 				<p className="about-version">Version {appVersion}</p>
 				<p className="about-credit">{vt("about.basedOn")}</p>
