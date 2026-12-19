@@ -1411,6 +1411,8 @@ pub fn setup_system_worker(app_handle: AppHandle) -> Sender<SystemCommand> {
         // Re-check the native flyout every ~1.5s: picks up setting changes and
         // a host window recreated by an Explorer restart.
         let mut osd_sync_ticks = 0u32;
+        // Keep the island above normal apps even if another app changes z-order.
+        let mut topmost_ticks = 0u32;
 
         loop {
             if SHUTTING_DOWN.load(Ordering::Relaxed) {
@@ -1584,7 +1586,9 @@ pub fn setup_system_worker(app_handle: AppHandle) -> Sender<SystemCommand> {
 
                                     if current_is_fs || is_maximized {
                                         should_overlap = true;
-                                        should_notch_overlap = true;
+                                        // VexaDesk: the island stays above normal and
+                                        // maximized apps; only a fullscreen app hides it.
+                                        should_notch_overlap = current_is_fs;
                                         // Standard maximized windows leave the dock's
                                         // reserved strip empty on both sides, so the dock
                                         // can stretch to a full taskbar. True fullscreen
@@ -1619,12 +1623,10 @@ pub fn setup_system_worker(app_handle: AppHandle) -> Sender<SystemCommand> {
                                                 let res_h = (36.0 * scale) as i32;
                                                 let trigger_y = screen_rect.top + res_h;
 
-                                                if rect.left < n_right - 4
-                                                    && rect.right > n_left + 4
-                                                    && rect.top < trigger_y - 4
-                                                {
-                                                    should_notch_overlap = true;
-                                                }
+                                                let _ = (n_right, n_left, trigger_y);
+                                                // VexaDesk: overlapping normal windows no longer
+                                                // hide the island.
+                                                let _ = rect.top;
                                             }
                                         }
                                     }
@@ -1693,6 +1695,32 @@ pub fn setup_system_worker(app_handle: AppHandle) -> Sender<SystemCommand> {
                 } else if !current_is_fs && !last_visible {
                     let _ = tx_clone.send(SystemCommand::ToggleVisibility(true));
                     last_visible = true;
+                }
+
+                // Re-stamp topmost on the island and dock every ~2 s while no
+                // fullscreen app is in front.
+                if current_is_fs {
+                    topmost_ticks = 0;
+                } else {
+                    topmost_ticks += 1;
+                    if topmost_ticks >= 14 {
+                        topmost_ticks = 0;
+                        if let Some(main_win) = handle_visibility.get_webview_window("main")
+                        {
+                            if main_win.is_visible().unwrap_or(false) {
+                                if let Ok(hwnd) = main_win.hwnd() {
+                                    re_assert_topmost(hwnd);
+                                }
+                            }
+                        }
+                        if let Some(dock_win) = handle_visibility.get_webview_window("dock") {
+                            if dock_win.is_visible().unwrap_or(false) {
+                                if let Ok(hwnd) = dock_win.hwnd() {
+                                    re_assert_topmost(hwnd);
+                                }
+                            }
+                        }
+                    }
                 }
 
                 osd_sync_ticks += 1;
@@ -3462,7 +3490,7 @@ pub unsafe extern "system" fn enum_windows_proc(hwnd: HWND, lparam: LPARAM) -> B
             }
 
             // Filter out system containers and background stuff
-            if title == "Program Manager" || title == "Bloom" || title == "Bloom Dock" {
+            if title == "Program Manager" || title == "VexaDesk" || title == "VexaDesk Dock" {
                 return true.into();
             }
 

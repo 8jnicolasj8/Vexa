@@ -12,10 +12,10 @@ import {
 import { SettingRow } from "./SettingRow";
 
 const START_ICON_PRESETS = [
-	{ key: "default", src: "/vexadesk.png", label: "VexaDesk" },
-	{ key: "bloom-colorful", src: "/bloom-colorful.png", label: "Colorful" },
-	{ key: "bloom-golden", src: "/bloom-golden.png", label: "Golden" },
-	{ key: "bloom-biscuit", src: "/bloom-biscuit.png", label: "Orange" },
+	{ key: "default", src: "/vexadesk.png", label: "Vexa" },
+	{ key: "vexa-ember", src: "/vexa-ember.png", label: "Brasa" },
+	{ key: "vexa-obsidian", src: "/vexa-obsidian.png", label: "Obsidiana" },
+	{ key: "vexa-mint", src: "/vexa-mint.png", label: "Menta" },
 	{ key: "windows", src: "/windows.png", label: "Windows" }
 ];
 

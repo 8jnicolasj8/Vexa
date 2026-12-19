@@ -40,5 +40,10 @@ git subtree add --prefix=VexaDesk https://github.com/little-systems/bloom v3.9.2
 | F5 | Paneles de Agentes de IA, eventos de calendario y alertas en la isla; `pomodoro.event` al Core | `src/components/VexaPanels.tsx`, `src/App.tsx` |
 | F6 | Supervisión y restauración de la barra desde el Core | `Vexa-Studio/src/VexaDeck.Server/Services/DeskSupervisor.cs` |
 | F7 | Tema "Vexa" (Obsidiana + Brasa) opcional y color de acento del modo (`bloom-vexa-accent-follow-mode`) | `src/theme.ts`, `src/settings/AppearanceTab.tsx` |
+| V1 | La isla queda siempre por encima de apps normales y maximizadas; solo la pantalla completa la oculta | `src-tauri/src/services.rs` |
+| V2 | VexaDesk no aparece en la barra de tareas; solo la ventana de Ajustes mientras está abierta | `src-tauri/src/main.rs`, `src-tauri/src/commands.rs` |
+| V3 | Botón de Inicio a la izquierda fijo, apps centradas y botón de Ajustes a la derecha | `src/Dock.tsx`, `src/Dock.css`, `src/locales.ts` |
+| V4 | Iconos propios de Vexa (inicio, Ajustes y app) en lugar de los de Bloom; se conservan las claves viejas como alias | `public/vexadesk*.png`, `public/vexa-*.png`, `src-tauri/icons/`, `src/settings/DockTab.tsx`, `src/Dock.tsx` |
+| V5 | Textos visibles con "Bloom" pasan a VexaDesk; se mantiene la atribución en Acerca de | `dock.html`, `settings.html`, `index.html`, `overlay.html` |
 
 Cambios **no** hechos: F8 (buscador `Ctrl+Alt+Space`) queda opcional y no se implementó.

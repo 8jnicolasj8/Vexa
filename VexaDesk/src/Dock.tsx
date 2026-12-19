@@ -53,9 +53,10 @@ const isIdentifier = (p: string) => !p.includes("/") && !p.includes("\\");
 // Resolve the configured start-button icon to a public asset, or to the data
 // URI of a user-uploaded icon (stored with a "custom:" prefix).
 function resolveStartIcon(startIcon: string): string {
-	if (startIcon === "bloom-colorful") return "/bloom-colorful.png";
-	if (startIcon === "bloom-golden") return "/bloom-golden.png";
-	if (startIcon === "bloom-biscuit") return "/bloom-biscuit.png";
+	// Old Bloom preset keys are mapped to Vexa icons so saved settings keep working.
+	if (startIcon === "vexa-ember" || startIcon === "bloom-colorful") return "/vexa-ember.png";
+	if (startIcon === "vexa-obsidian" || startIcon === "bloom-golden") return "/vexa-obsidian.png";
+	if (startIcon === "vexa-mint" || startIcon === "bloom-biscuit") return "/vexa-mint.png";
 	if (startIcon === "windows") return "/windows.png";
 	if (startIcon.startsWith("custom:")) return startIcon.slice("custom:".length);
 	return "/vexadesk.png";
@@ -942,6 +943,7 @@ const Dock = memo(function Dock() {
 								transition={{ duration: 0.15 }}
 								className="dock-reorder-container"
 							>
+								<div className="dock-start-slot">
 								{startItem && (
 									<motion.div
 										initial={{ opacity: 0, scale: 0 }}
@@ -992,7 +994,9 @@ const Dock = memo(function Dock() {
 										</motion.div>
 									</motion.div>
 								)}
+								</div>
 
+								<div className="dock-apps-slot">
 								<Reorder.Group
 									as="div"
 									axis="x"
@@ -1292,6 +1296,47 @@ const Dock = memo(function Dock() {
 										{app.is_running && <WindowDots count={app.all_hwnds?.length ?? 1} />}
 									</motion.div>
 								))}
+								</div>
+
+								<div className="dock-settings-slot">
+									<div
+										className="dock-icon-wrapper"
+										onMouseEnter={() => setHoveredApp("__settings__")}
+										onMouseLeave={() => {
+											if (hoveredApp === "__settings__") setHoveredApp(null);
+											setPressedApp(null);
+										}}
+										onClick={(e) => {
+											e.stopPropagation();
+											closeMenu();
+											invoke("open_settings_window");
+										}}
+									>
+										{(!dockPreviewEnabled || hoveredApp === "__settings__") && (
+											<div className="tooltip">{vt("dock.settings")}</div>
+										)}
+										<motion.div
+											className="dock-icon"
+											variants={iconVariants}
+											animate={
+												pressedApp === "__settings__"
+													? "tap"
+													: hoveredApp === "__settings__"
+														? "hover"
+														: "idle"
+											}
+											onPointerDown={() => setPressedApp("__settings__")}
+											onPointerUp={() => setPressedApp(null)}
+											onPointerCancel={() => setPressedApp(null)}
+										>
+											<img
+												src="/vexadesk-settings.png"
+												alt="Settings"
+												draggable={false}
+											/>
+										</motion.div>
+									</div>
+								</div>
 							</motion.div>
 						)}
 					</AnimatePresence>

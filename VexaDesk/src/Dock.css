@@ -227,6 +227,24 @@ body {
 	overflow: visible;
 }
 
+/* Equal side slots keep the user's apps centered between Start and Settings. */
+.dock-start-slot,
+.dock-settings-slot {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	flex: 0 0 36px;
+}
+
+.dock-apps-slot {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+}
+
 .dock-reorder-group {
 	display: flex;
 	flex-direction: row;

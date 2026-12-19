@@ -48,6 +48,7 @@ const STRINGS: Record<string, { es: string; en: string }> = {
 		en: "Weather calls an external API and, without a city, detects your location by IP."
 	},
 	"dock.otherWindows": { es: "Otras ventanas", en: "Other windows" },
+	"dock.settings": { es: "Ajustes", en: "Settings" },
 	"dock.followBoard": {
 		es: "Barra siguiendo la botonera activa",
 		en: "Dock following the active board"

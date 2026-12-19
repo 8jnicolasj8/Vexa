@@ -261,6 +261,9 @@ fn main() {
 
             let window = app.get_webview_window("main").unwrap();
             let dock_win = app.get_webview_window("dock").unwrap();
+            // VexaDesk's own windows never get a taskbar button; only settings does.
+            let _ = window.set_skip_taskbar(true);
+            let _ = dock_win.set_skip_taskbar(true);
 
             // Sync window rects initially and on event
             let win_clone = window.clone();
@@ -395,6 +398,8 @@ fn main() {
             }
 
             if let Some(settings_win) = app.get_webview_window("settings") {
+                // Hidden until opened: no taskbar button while closed.
+                let _ = settings_win.set_skip_taskbar(true);
                 #[cfg(target_os = "windows")]
                 {
                     let _ = window_vibrancy::apply_mica(&settings_win, None);
@@ -403,6 +408,7 @@ fn main() {
                 settings_win.on_window_event(move |event| {
                     if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                         api.prevent_close();
+                        let _ = win_clone.set_skip_taskbar(true);
                         let _ = win_clone.hide();
                     }
                 });

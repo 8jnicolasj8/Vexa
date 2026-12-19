@@ -1877,6 +1877,8 @@ pub fn hide_native_osd() {
 #[tauri::command]
 pub fn open_settings_window(app: AppHandle) {
     if let Some(win) = app.get_webview_window("settings") {
+        // VexaDesk only shows in the taskbar while its settings window is open.
+        let _ = win.set_skip_taskbar(false);
         let _ = win.show();
         let _ = win.unminimize();
         let _ = win.set_focus();

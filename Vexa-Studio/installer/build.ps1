@@ -1,5 +1,11 @@
 $ErrorActionPreference = "Stop"
 
+# Rust/cargo puede no estar en el PATH del usuario aunque esté instalado.
+$cargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
+if ((Test-Path $cargoBin) -and ($env:PATH -notlike "*$cargoBin*")) {
+    $env:PATH = "$cargoBin;$env:PATH"
+}
+
 $studioRoot = (Get-Item $PSScriptRoot).Parent.FullName
 $repoRoot = (Get-Item $studioRoot).Parent.FullName
 Set-Location $repoRoot
@@ -63,18 +69,18 @@ $publishDir = Join-Path $studioRoot "src\VexaDeck.Server\bin\Release\net10.0-win
 # VexaDesk\bin\publish; se copia el binario Release de Tauri y se renombra.
 Write-Host "`n2b. Publishing VexaDesk (Tauri release)..." -ForegroundColor Yellow
 $deskRelease = Join-Path $repoRoot "VexaDesk\src-tauri\target\release\vexadesk.exe"
-if (-not (Test-Path $deskRelease)) {
-    Push-Location (Join-Path $repoRoot "VexaDesk")
-    try {
-        if (-not (Get-Command bun -ErrorAction SilentlyContinue)) { throw "Bun no está instalado; no se puede compilar VexaDesk." }
-        if (-not (Test-Path "node_modules")) {
-            bun install --frozen-lockfile
-            if ($LASTEXITCODE -ne 0) { throw "VexaDesk bun install failed." }
-        }
-        & bun x tauri build --no-bundle
-        if ($LASTEXITCODE -ne 0) { throw "VexaDesk tauri build failed." }
-    } finally { Pop-Location }
-}
+# Se recompila siempre VexaDesk: antes se reutilizaba un exe viejo y el
+# instalador publicaba la interfaz anterior (por ejemplo, textos viejos).
+Push-Location (Join-Path $repoRoot "VexaDesk")
+try {
+    if (-not (Get-Command bun -ErrorAction SilentlyContinue)) { throw "Bun no está instalado; no se puede compilar VexaDesk." }
+    if (-not (Test-Path "node_modules")) {
+        bun install --frozen-lockfile
+        if ($LASTEXITCODE -ne 0) { throw "VexaDesk bun install failed." }
+    }
+    & bun x tauri build --no-bundle
+    if ($LASTEXITCODE -ne 0) { throw "VexaDesk tauri build failed." }
+} finally { Pop-Location }
 if (Test-Path $deskRelease) {
     $deskPublish = Join-Path $repoRoot "VexaDesk\bin\publish"
     New-Item -ItemType Directory -Force -Path $deskPublish | Out-Null
