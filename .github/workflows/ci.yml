@@ -62,12 +62,35 @@ jobs:
           name: VexaDeck-Release-Binaries
           path: dist/*
 
-      - name: Create GitHub Release (On Tag)
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v1
+      # Release completo: guarda todos los artefactos (con y sin versión en el
+      # nombre). No se actualiza solo; se crea uno nuevo con cada tag.
+      - name: Create full GitHub Release (On Tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
         with:
           files: dist/*
           generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Release rodante al que apunta la landing: solo nombres sin versión
+      # (VexaDeck-Setup.exe, VexaDeck-Portable.zip, ...). Se sobrescribe en
+      # cada tag y queda marcado como latest.
+      - name: Update rolling landing release (On Tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Vexa 1.0.0
+          body: "Release rodante de la landing. Solo archivos sin número de versión; se sobrescriben en cada actualización."
+          files: |
+            dist/VexaDeck-Setup.exe
+            dist/VexaDeck-Portable.zip
+            dist/VexaDeck-Android.apk
+            dist/VexaDesk.exe
+            dist/SHA256SUMS.txt
+          overwrite_files: true
+          make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

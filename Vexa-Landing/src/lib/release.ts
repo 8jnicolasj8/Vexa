@@ -59,8 +59,11 @@ async function fromApi(): Promise<ReleaseInfo | null> {
     }
     const sums = (data.assets ?? []).find((a: any) => a.name === assetNames.sums);
     if (sums?.browser_download_url) await readHashes(assets, sums.browser_download_url);
+    const tag = String(data.tag_name || '').replace(/^v/, '');
+    const nameVersion = String(data.name || '').match(/(\d+\.\d+\.\d+)/)?.[1];
     return {
-      version: String(data.tag_name || data.name || '').replace(/^v/, ''),
+      // The rolling release is tagged `latest`; its name carries the version.
+      version: nameVersion || tag || String(data.name || ''),
       publishedAt: data.published_at || data.created_at || '',
       notesUrl: data.html_url || `${brand.repo}/releases`,
       assets,
@@ -86,12 +89,15 @@ async function fromPublicRelease(): Promise<ReleaseInfo | null> {
     const downloadUrl = (name: string) => `${brand.repo}/releases/download/${tag}/${name}`;
 
     let publishedAt = '';
+    let pageVersion = '';
     try {
       const html = await fetch(notesUrl, { signal: timeout() }).then((r) => (r.ok ? r.text() : ''));
       publishedAt = html.match(/<relative-time[^>]*datetime="([^"]+)"/)?.[1] ?? '';
+      pageVersion = html.match(/<title>[^<]*?(\d+\.\d+\.\d+)/)?.[1] ?? '';
     } catch {
       // The date is optional; the cards simply hide it.
     }
+    const decodedTag = decodeURIComponent(tag).replace(/^v/, '');
 
     const names = [assetNames.installer, assetNames.portable, assetNames.apk];
     const assets: Record<string, AssetInfo> = {};
@@ -111,7 +117,7 @@ async function fromPublicRelease(): Promise<ReleaseInfo | null> {
     await readHashes(assets, downloadUrl(assetNames.sums));
 
     return {
-      version: decodeURIComponent(tag).replace(/^v/, ''),
+      version: pageVersion || (decodedTag === 'latest' ? '1.0.0' : decodedTag),
       publishedAt,
       notesUrl,
       assets,

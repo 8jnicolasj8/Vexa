@@ -373,3 +373,12 @@ El usuario decidió que **todo el monorepo Vexa** (Core, Vexa Studio, VexaDeck, 
 - `README.md` y `README.en.md` indican GPL-3.0-only para todo Vexa; `THIRD-PARTY-NOTICES.md` lo declara arriba de la lista de terceros.
 - La atribución a Bloom (GPL-3.0) se mantiene en la documentación, la landing y Acerca de.
 - Cambio de marca en la app: los textos visibles para el usuario de VexaDesk que decían "Bloom" pasan a "VexaDesk" (títulos, menús del dock, Ajustes, diálogos, icono por defecto). La documentación sigue nombrando a Bloom.
+
+## 2026-12-18 — VexaDesk: isla, barra, iconos Vexa y dos releases
+
+- **Isla siempre arriba:** el detector de ventanas ya no oculta la isla cuando una app normal o maximizada se superpone a su zona; solo la pantalla completa la oculta. Además se reafirma `HWND_TOPMOST` cada ~2 s si no hay pantalla completa.
+- **Barra de tareas:** las ventanas `main`, `dock` y `overlay` tienen `skipTaskbar`; la ventana de Ajustes solo aparece en la barra de tareas mientras está abierta (`set_skip_taskbar(false)` al abrir, `true` al cerrar).
+- **Dock:** botón de Inicio a la izquierda fijo, apps del usuario en el centro y botón de Ajustes a la derecha, con ranuras laterales iguales para que las apps queden centradas.
+- **Iconos propios:** se reemplazaron los iconos de Bloom por variantes de la grilla 3×3 de Vexa (por defecto, Brasa, Obsidiana y Menta), un icono de Ajustes y el set de iconos de la app (Tauri). Los textos visibles que decían Bloom pasan a VexaDesk; en Acerca de se mantiene la atribución a Bloom (GPL-3.0). El pedido de iconos para Claude quedó en `VexaPrompts/VEXA_05_CLAUDE_ICONOS.md`.
+- **Releases:** se borraron los releases anteriores. Hay dos: el rodante `latest` (nombre `Vexa 1.0.0`, marcado como latest, solo archivos sin versión en el nombre, al que apunta la landing) y el completo `v1.0.0` (todos los archivos, con y sin versión en el nombre; no se actualiza solo, se crea uno nuevo con cada cambio).
+- **build.ps1:** ahora recompila VexaDesk siempre (antes reutilizaba un exe viejo y publicaba textos anteriores, como "Bloom Dock").
