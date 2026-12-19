@@ -3273,25 +3273,22 @@ fn set_main_appbar_reservation(main_win: tauri::WebviewWindow, reserve: bool) {
     }
 }
 
-/// Whether the notch's 40px top strip should currently be reserved as an AppBar.
-/// Only fixed mode reserves screen space; smart and peek hide the notch freely.
-/// An unset mode defaults to fixed, matching SETTINGS.md and `re_register_appbars`.
+/// Fixed mode shows the notch permanently instead of revealing it from the top
+/// edge on hover. It no longer reserves screen space: the island is an overlay
+/// and apps keep the full work area.
 fn notch_mode_reserves_work_area(mode: Option<&str>) -> bool {
     mode.map(|m| m == "fixed").unwrap_or(true)
 }
 
-/// Bring the main AppBar registration in line with the configured notch mode.
+/// Bring the main window in line with VexaDesk's overlay model.
 ///
-/// `MAIN_APPBAR_REGISTERED` can drift from the setting: a DPI/scale change used
-/// to register the window unconditionally, and subsequent power/display events
-/// kept re-registering it from the stale flag, leaving the work-area gap in
-/// smart/peek mode until restart (issue #109). Deciding from the mode makes
-/// every re-registration path self-healing.
+/// VexaDesk never reserves a work-area strip at the top. Any AppBar left over
+/// from an older build, a DPI change, or a power/display event is removed here
+/// so the island always floats above apps and windows keep the full screen.
 pub fn reconcile_main_appbar(app: &AppHandle) {
     let _guard = lock_main_appbar();
-    let mode = get_setting_str(app, "bloom-notch-mode");
     if let Some(main_win) = app.get_webview_window("main") {
-        set_main_appbar_reservation(main_win, notch_mode_reserves_work_area(mode.as_deref()));
+        set_main_appbar_reservation(main_win, false);
     }
 }
 
@@ -3314,8 +3311,6 @@ fn register_dock_appbar_inner(window: tauri::WebviewWindow, attempt: i32) {
         let m_size = monitor.size();
         let m_pos = monitor.position();
         let hwnd = window.hwnd().unwrap();
-        let scale = monitor.scale_factor();
-        let bloom_scale = crate::utils::get_bloom_scale(window.app_handle());
 
         // ph = full physical window height. outer_size() can return 0 before the
         // window has rendered. Never guess a value — bail and let the retry wrapper handle it.
@@ -3331,13 +3326,8 @@ fn register_dock_appbar_inner(window: tauri::WebviewWindow, attempt: i32) {
             return;
         }
 
-        let pr = ((56.0 * bloom_scale) * scale) as i32;
-
         unsafe {
             use windows::Win32::Foundation::RECT;
-            use windows::Win32::UI::Shell::{
-                SHAppBarMessage, ABE_BOTTOM, ABM_NEW, ABM_QUERYPOS, ABM_SETPOS, APPBARDATA,
-            };
             use windows::Win32::UI::WindowsAndMessaging::{
                 GetWindowLongPtrW, GetWindowRect, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE,
                 SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOZORDER, WS_EX_NOACTIVATE as WS_EX_NA,
@@ -3352,39 +3342,21 @@ fn register_dock_appbar_inner(window: tauri::WebviewWindow, attempt: i32) {
             // Hide native taskbar first to free up space
             set_taskbar_visibility(false, false);
 
-            let mut abd = APPBARDATA {
-                cbSize: std::mem::size_of::<APPBARDATA>() as u32,
-                hWnd: hwnd,
-                ..Default::default()
-            };
+            // VexaDesk: the fixed dock floats over apps instead of registering an
+            // AppBar. An AppBar reserves a bottom strip and makes Windows shrink
+            // the work area, so windows no longer use the full screen height.
+            DOCK_APPBAR_REGISTERED.store(true, Ordering::Relaxed);
 
-            if !DOCK_APPBAR_REGISTERED.load(Ordering::Relaxed) {
-                SHAppBarMessage(ABM_NEW, &mut abd);
-                DOCK_APPBAR_REGISTERED.store(true, Ordering::Relaxed);
-            }
-
-            abd.uEdge = ABE_BOTTOM;
-            abd.rc = RECT {
-                left: m_pos.x,
-                top: m_pos.y + m_size.height as i32 - pr,
-                right: m_pos.x + m_size.width as i32,
-                bottom: m_pos.y + m_size.height as i32,
-            };
-
-            SHAppBarMessage(ABM_QUERYPOS, &mut abd);
-            SHAppBarMessage(ABM_SETPOS, &mut abd);
-
-            // Critical: Force the window to the actual bottom of the screen,
-            // ignoring what ABM_SETPOS might have tried to "correct" (like stacking on invisible taskbar)
+            let final_left = m_pos.x;
             let final_y = m_pos.y + m_size.height as i32 - ph;
-            let final_width = abd.rc.right - abd.rc.left;
+            let final_width = m_size.width as i32;
 
             let mut current_rect = RECT::default();
             let mut already_positioned = false;
             if GetWindowRect(hwnd, &mut current_rect).is_ok() {
                 let current_width = current_rect.right - current_rect.left;
                 let current_height = current_rect.bottom - current_rect.top;
-                if current_rect.left == abd.rc.left
+                if current_rect.left == final_left
                     && current_rect.top == final_y
                     && current_width == final_width
                     && current_height == ph
@@ -3397,7 +3369,7 @@ fn register_dock_appbar_inner(window: tauri::WebviewWindow, attempt: i32) {
                 let _ = SetWindowPos(
                     hwnd,
                     None,
-                    abd.rc.left,
+                    final_left,
                     final_y,
                     final_width,
                     ph,
