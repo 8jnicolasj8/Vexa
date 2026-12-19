@@ -67,14 +67,17 @@ internal sealed class SpotifyAuthService : IAsyncDisposable
     private const string AuthorizeEndpoint = "https://accounts.spotify.com/authorize";
     private const string TokenEndpoint = "https://accounts.spotify.com/api/token";
     private const string ApiBase = "https://api.spotify.com/v1";
-    private const string UserAgent = "VexaDeck/1.1 (+https://github.com/8jnicolasj8/VexaDeck)";
+    private const string UserAgent = "VexaStudio/2.0 (+https://github.com/8jnicolasj8/Vexa)";
+
+    /// <summary>Client ID público tomado de Sonora (PKCE, sin secret): permite conectar sin crear una app en Spotify.</summary>
+    public const string DefaultClientId = "65b708073fc0480ea92a077233ca87bd";
 
     /// <summary>
     /// Puerto fijo: Spotify exige que el redirect_uri coincida carácter por
     /// carácter con el registrado en el panel de desarrollador.
     /// </summary>
-    public const int LoopbackPort = 47810;
-    public const string RedirectUri = "http://127.0.0.1:47810/callback";
+    public const int LoopbackPort = 8989;
+    public const string RedirectUri = "http://127.0.0.1:8989/login";
 
     /// <summary>Scopes de una botonera: leer/controlar la reproducción y ver playlists privadas.</summary>
     public static readonly IReadOnlyList<string> Scopes = new[]
@@ -112,11 +115,11 @@ internal sealed class SpotifyAuthService : IAsyncDisposable
 
     public bool IsLinked => _link is not null;
 
-    public string? ClientId => _clientId;
+    public string ClientId => _clientId ?? DefaultClientId;
 
     public SpotifyStatus GetStatus() => new(
         IsLinked,
-        !string.IsNullOrWhiteSpace(_clientId),
+        !string.IsNullOrWhiteSpace(ClientId),
         _link?.DisplayName,
         RedirectUri,
         Scopes,
@@ -156,7 +159,7 @@ internal sealed class SpotifyAuthService : IAsyncDisposable
     /// </summary>
     public async Task<SpotifyStatus> LinkAsync(CancellationToken token)
     {
-        var clientId = _clientId;
+        var clientId = ClientId;
         if (string.IsNullOrWhiteSpace(clientId))
         {
             throw new SpotifyException("Configurá primero el Client ID de tu app de Spotify.");
@@ -175,7 +178,7 @@ internal sealed class SpotifyAuthService : IAsyncDisposable
         builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, LoopbackPort));
         await using var app = builder.Build();
 
-        app.MapGet("/callback", async context =>
+        app.MapGet("/login", async context =>
         {
             var query = context.Request.Query;
             var error = query["error"].ToString();
@@ -304,8 +307,7 @@ internal sealed class SpotifyAuthService : IAsyncDisposable
             link = _link ?? throw new SpotifyException("Vinculá tu cuenta de Spotify desde el panel de VexaDeck.");
             if (link.ExpiresAt > DateTimeOffset.UtcNow.AddSeconds(60)) return link.AccessToken;
 
-            var clientId = _clientId
-                ?? throw new SpotifyException("Falta el Client ID de Spotify: configuralo en el panel.");
+            var clientId = ClientId;
 
             using var content = new FormUrlEncodedContent(new Dictionary<string, string>
             {

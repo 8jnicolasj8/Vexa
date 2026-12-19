@@ -143,7 +143,7 @@ if ($isccPath) {
     $issFile = Join-Path $studioRoot "installer\Vexa.iss"
     & $isccPath "/DMyAppVersion=$appVersion" $issFile
     if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
-    Copy-Item -Path (Join-Path $distDir "VexaDeck-Setup-$appVersion.exe") -Destination (Join-Path $distDir "VexaDeck-Setup.exe") -Force
+    Copy-Item -Path (Join-Path $distDir "VexaStudio-Setup-$appVersion.exe") -Destination (Join-Path $distDir "VexaStudio-Setup.exe") -Force
     Write-Host "  -> Installer generated successfully in: $distDir" -ForegroundColor Green
 } else {
     Write-Warning "Inno Setup compiler (ISCC.exe) not found. Installer generation skipped."
@@ -165,8 +165,8 @@ Write-Host "`n5. Writing SHA256SUMS.txt..." -ForegroundColor Yellow
 $checksumNames = @(
     "VexaDeck-$appVersion-portable.zip",
     "VexaDeck-Portable.zip",
-    "VexaDeck-Setup-$appVersion.exe",
-    "VexaDeck-Setup.exe",
+    "VexaStudio-Setup-$appVersion.exe",
+    "VexaStudio-Setup.exe",
     "VexaDeck-Android-$appVersion.apk",
     "VexaDeck-Android.apk",
     "VexaDesk.exe"

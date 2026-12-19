@@ -101,7 +101,7 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/
 ## [1.1.0] - 2026-11-20
 
 ### Agregado
-- **Integración con Spotify**: vinculación de la cuenta desde el panel con OAuth 2.0 + PKCE (sin Client Secret), callback en `http://127.0.0.1:47810/callback`, tokens cifrados con DPAPI y renovación automática del `access_token`.
+- **Integración con Spotify**: vinculación de la cuenta desde el panel con OAuth 2.0 + PKCE (sin Client Secret), callback en `http://127.0.0.1:8989/login` (client id por defecto de Sonora, sin registrar app), tokens cifrados con DPAPI y renovación automática del `access_token`.
 - **Acción de botonera `spotify`**: reproducir/pausa, siguiente y anterior sobre la cuenta vinculada, disponible también en el editor de acciones.
 - **Tarjeta de integración en el panel**: guarda el Client ID, muestra la cuenta conectada y la canción actual, y permite desconectar.
 

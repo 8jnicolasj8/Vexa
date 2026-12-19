@@ -84,7 +84,7 @@ jobs:
           name: Vexa 1.0.0
           body: "Release rodante de la landing. Solo archivos sin número de versión; se sobrescriben en cada actualización."
           files: |
-            dist/VexaDeck-Setup.exe
+            dist/VexaStudio-Setup.exe
             dist/VexaDeck-Portable.zip
             dist/VexaDeck-Android.apk
             dist/VexaDesk.exe
